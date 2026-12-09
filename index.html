@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tauro Finanzas — tus finanzas, en tu celular</title>
+<meta name="description" content="App de finanzas personales: cuotas, tarjetas, deudas y presupuestos. Tus datos quedan en tu celular.">
+<meta name="theme-color" content="#0d0a1a">
+<link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d0a1a;color:#ece9f7;font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:#c4b5fd}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #c4b5fd;outline-offset:3px}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:64px 0 48px;text-align:center}
+header img{width:96px;height:96px;border-radius:22px}
+h1{font-size:clamp(2rem,6vw,3.2rem);margin:16px 0 8px;color:#fff}
+.lema{font-size:1.2rem;color:#c4b5fd;margin:0 0 28px}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-block;padding:14px 24px;border-radius:14px;font-weight:700;text-decoration:none;border:2px solid #a78bfa;cursor:pointer;font-size:1rem}
+.btn.pri{background:#a78bfa;color:#0d0a1a}
+.btn.sec{background:transparent;color:#c4b5fd}
+.ios{max-width:480px;margin:20px auto 0;background:#1a1530;border-radius:14px;padding:16px 20px;text-align:left}
+.ios ol{margin:8px 0 0;padding-left:20px}
+h2{color:#fff;font-size:1.6rem;margin:0 0 20px}
+section{padding:40px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.card{background:#1a1530;border:1px solid #2c2450;border-radius:16px;padding:20px}
+.card h3{margin:0 0 6px;color:#c4b5fd;font-size:1.1rem}
+.card p{margin:0;color:#cfc9e6}
+.priv{background:linear-gradient(135deg,#1f1840,#140f28);border:1px solid #2c2450;border-radius:20px;padding:28px}
+.priv ul{padding-left:20px}
+code{background:#2c2450;padding:2px 6px;border-radius:6px}
+details{background:#1a1530;border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;color:#fff}
+footer{padding:32px 0 48px;text-align:center;color:#a39cc0;font-size:.95rem;border-top:1px solid #2c2450;margin-top:24px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <img src="icon.svg" alt="" width="96" height="96">
+  <h1>Tauro Finanzas</h1>
+  <p class="lema">Ordená tu guita sin volverte loco. Fácil, en pesos y desde tu celu.</p>
+  <div class="btns">
+    <a class="btn pri" href="#play">Descargar en Google Play</a>
+    <button class="btn sec" type="button" aria-expanded="false" aria-controls="ios" onclick="var d=document.getElementById('ios');d.hidden=!d.hidden;this.setAttribute('aria-expanded',!d.hidden)">Usar en iPhone (web)</button>
+  </div>
+  <div class="ios" id="ios" hidden>
+    <strong>Instalala en tu iPhone:</strong>
+    <ol>
+      <li>Abrí la app web en <strong>Safari</strong>.</li>
+      <li>Tocá <strong>Compartir</strong> (el cuadradito con la flecha).</li>
+      <li>Elegí <strong>Agregar a inicio</strong>. ¡Listo, queda como una app!</li>
+    </ol>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="ben">
+    <h2 id="ben">Todo lo que necesitás</h2>
+    <ul class="grid">
+      <li class="card"><h3>Cuotas, tarjetas y deudas</h3><p>Sabé cuánto te queda por pagar de cada cuota, cada tarjeta y cada deuda, y armá tus presupuestos.</p></li>
+      <li class="card"><h3>Mercado Pago, Naranja X y pesos</h3><p>Cargá tus cuentas de siempre y mirá tu plata toda junta, en pesos.</p></li>
+      <li class="card"><h3>Tus datos en tu celular</h3><p>Todo se guarda en tu teléfono. No tenés que crear cuenta ni darnos nada.</p></li>
+      <li class="card"><h3>Copia en tu Google Drive</h3><p>Si querés, guardá una copia en tu Drive privado. Es opcional.</p></li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="conf">
+    <div class="priv">
+      <h2 id="conf">Tu plata es tuya, tus datos también</h2>
+      <ul>
+        <li>No tenemos servidores propios: no hay ningún lugar donde juntemos tu información.</li>
+        <li>No vemos tus datos. Nunca.</li>
+        <li>La copia en Drive usa el permiso <code>drive.appdata</code>: una carpeta oculta que solo esta app puede ver. No tocamos tus otros archivos.</li>
+      </ul>
+      <p><a href="privacidad.html">Leé la política de privacidad completa</a></p>
+    </div>
+  </section>
+
+  <section aria-labelledby="faq">
+    <h2 id="faq">Preguntas frecuentes</h2>
+    <details><summary>¿Necesito crear una cuenta?</summary><p>No. Abrís la app y empezás a cargar.</p></details>
+    <details><summary>¿Qué pasa si cambio o pierdo el celu?</summary><p>Si activaste la copia en tu Google Drive, la recuperás desde ahí. Si no, los datos quedan solo en el teléfono viejo.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Sí. Solo necesitás conexión para la copia en Drive.</p></details>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>Contacto: taurofinanzas.app@gmail.com</p>
+  <p><a href="privacidad.html">Privacidad</a> · © Tauro Finanzas</p>
+</footer>
+</body>
+</html>
