@@ -32,6 +32,8 @@ function build(env = process.env) {
     `window.TAURO_CONFIG = Object.freeze(${JSON.stringify(value, null, 2)});\n`);
   writeConfig('public', publicConfig);
   writeConfig('app', { publicUrl: publicOrigin + '/' });
+  fs.writeFileSync(path.join(dist, 'public', '404.html'),
+    '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Página no encontrada · Tauro Finanzas</title><h1>Esta página no existe</h1><p><a href="/">Volver a Tauro Finanzas</a></p></html>');
   for (const name of ['robots.txt', 'sitemap.xml']) {
     const filename = path.join(dist, 'public', name);
     fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replaceAll('https://taurofinanzas.github.io', publicOrigin));
