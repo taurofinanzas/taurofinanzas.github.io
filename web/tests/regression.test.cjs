@@ -23,14 +23,14 @@ test('Los pagos heredados no se duplican y las bajas de préstamos se respetan',
 test('AdSense no carga en local, sin habilitación, con panel compartido o con datos heredados',()=>{
   for(const settings of [{enabled:false,origin:'https://public.example',app:'https://private.example/'},{enabled:true,origin:'https://public.example',app:'https://public.example/app/'},{enabled:true,origin:'http://localhost:8765',app:'http://localhost:8766'},...['tauro_user_a','finanzas_v1_anterior','fin_ult'].map(storedKey=>({enabled:true,origin:'https://public.example',app:'https://private.example/',storedKey}))]){
     let calls=0;const loc=new URL(settings.origin);
-    vm.runInNewContext(read('sitio/ads.js'),{URL,location:loc,localStorage:settings.storedKey?{[settings.storedKey]:'datos heredados'}:{},window:{TAURO_CONFIG:{workspaceUrl:settings.app,ads:{enabled:settings.enabled,client:'ca-pub-0000000000000000',slots:{home:'123'},certifiedCmpConfigured:true}},__tcfapi(){calls++}},document:{querySelectorAll(){throw Error('No debe iniciar anuncios')},head:{appendChild(){calls++}}}});
+    vm.runInNewContext(read('sitio/ads.js'),{URL,location:loc,localStorage:settings.storedKey?{[settings.storedKey]:'datos heredados'}:{},window:{TAURO_CONFIG:{workspaceUrl:settings.app,ads:{enabled:settings.enabled,allowedOrigins:[settings.origin],client:'ca-pub-0000000000000000',slots:{home:'123'},certifiedCmpConfigured:true}},__tcfapi(){calls++}},document:{querySelectorAll(){throw Error('No debe iniciar anuncios')},head:{appendChild(){calls++}}}});
     assert.equal(calls,0);
   }
 });
 function storage(seed={}){const map=new Map(Object.entries(seed));return{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k),map};}
 test('La CMP arranca sin API previa y los bloques esperan consentimiento; revocar los oculta',()=>{
   const scripts=[],slot={dataset:{adSlot:'home'},hidden:true,children:[],replaceChildren(...children){this.children=children;}};
-  const window={TAURO_CONFIG:{workspaceUrl:'https://private.example/',ads:{enabled:true,client:'ca-pub-0000000000000000',slots:{home:'123'},certifiedCmpConfigured:true}}};
+  const window={TAURO_CONFIG:{workspaceUrl:'https://private.example/',ads:{enabled:true,allowedOrigins:['https://public.example'],client:'ca-pub-0000000000000000',slots:{home:'123'},certifiedCmpConfigured:true}}};
   const document={querySelectorAll:()=>[slot],createElement:tag=>({tag,dataset:{},style:{}}),head:{appendChild:script=>scripts.push(script)}};
   vm.runInNewContext(read('sitio/ads.js'),{window,document,URL,location:new URL('https://public.example/'),localStorage:{}});
   assert.equal(scripts.length,1);assert.equal(slot.hidden,true);assert.equal(window.adsbygoogle,undefined);

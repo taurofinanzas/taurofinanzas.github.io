@@ -26,8 +26,11 @@ function build(env = process.env) {
   }
   const config = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'sitio/config.js'), 'utf8'), config);
+  const sourceAds = config.window.TAURO_CONFIG.ads;
+  const allowedAdsOrigin = Array.isArray(sourceAds.allowedOrigins) && sourceAds.allowedOrigins.includes(publicOrigin);
   const publicConfig = { ...config.window.TAURO_CONFIG, workspaceUrl: appOrigin + '/',
-    ads: { ...config.window.TAURO_CONFIG.ads, enabled: false, certifiedCmpConfigured: false } };
+    ads: { ...sourceAds, enabled: allowedAdsOrigin && sourceAds.enabled === true,
+      certifiedCmpConfigured: allowedAdsOrigin && sourceAds.certifiedCmpConfigured === true } };
   const writeConfig = (folder, value) => fs.writeFileSync(path.join(dist, folder, 'config.js'),
     `window.TAURO_CONFIG = Object.freeze(${JSON.stringify(value, null, 2)});\n`);
   writeConfig('public', publicConfig);
@@ -62,5 +65,5 @@ function build(env = process.env) {
 module.exports = { build };
 if (require.main === module) {
   const result = build();
-  console.log(`Preparados dos sitios separados en ${result.dist}; anuncios desactivados.`);
+  console.log(`Preparados dos sitios separados en ${result.dist}; publicidad limitada a los orígenes configurados.`);
 }

@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { build } = require('../build-cloudflare.cjs');
 
-test('Cloudflare separa código privado, conserva Drive y deja anuncios apagados', () => {
+test('Cloudflare separa código privado y deja anuncios apagados fuera del origen aprobado', () => {
   const env = { TAURO_PUBLIC_URL: 'https://public.example.invalid', TAURO_APP_URL: 'https://app.example.invalid' };
   const { dist } = build(env);
   const read = (folder, name) => fs.readFileSync(path.join(dist, folder, name), 'utf8');
@@ -28,6 +28,24 @@ test('Cloudflare separa código privado, conserva Drive y deja anuncios apagados
   const sw = read('app', 'sw.js');
   build({ ...env, TAURO_PUBLIC_URL: 'https://other.example.invalid' });
   assert.notEqual(read('app', 'sw.js'), sw, 'cambiar configuración invalida el caché offline');
+});
+
+test('AdSense se habilita solo en la web pública Cloudflare y nunca en la app ni en GitHub', () => {
+  for (const publicOrigin of ['https://tauro-finanzas.pages.dev', 'https://taurofinanzas.github.io', 'https://preview.example.invalid']) {
+    const { dist } = build({ TAURO_PUBLIC_URL: publicOrigin, TAURO_APP_URL: 'https://tauro-finanzas-app.pages.dev' });
+    const context = { window: {} };
+    vm.runInNewContext(fs.readFileSync(path.join(dist, 'public/config.js'), 'utf8'), context);
+    const enabled = publicOrigin === 'https://tauro-finanzas.pages.dev';
+    assert.equal(context.window.TAURO_CONFIG.ads.enabled, enabled);
+    let loads = 0;
+    vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../sitio/ads.js'), 'utf8'), {
+      URL, location: new URL(enabled ? 'https://taurofinanzas.github.io' : publicOrigin), localStorage: {}, window: context.window,
+      document: { querySelectorAll() { throw Error('No debe pedir bloques en un origen distinto'); }, head: { appendChild() { loads++; } } }
+    });
+    assert.equal(loads, 0);
+    assert.doesNotMatch(fs.readFileSync(path.join(dist, 'app/config.js'), 'utf8'), /ads|allowedOrigins/);
+    assert.doesNotMatch(fs.readFileSync(path.join(dist, 'app/index.html'), 'utf8'), /adsbygoogle|fundingchoices|ads\.js/);
+  }
 });
 
 test('Cloudflare rechaza publicaciones sin separación o con orígenes inválidos', () => {

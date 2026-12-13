@@ -2,6 +2,7 @@
 (() => {
   const config = window.TAURO_CONFIG, ads = config?.ads;
   if (!ads?.enabled || !/^ca-pub-\d{16}$/.test(ads.client || '') || !ads.certifiedCmpConfigured) return;
+  if (!Array.isArray(ads.allowedOrigins) || !ads.allowedOrigins.includes(location.origin)) return;
   const app = new URL(config.workspaceUrl, location.href);
   if (app.origin === location.origin || location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
   // También proteger datos de una versión anterior alojada en este origen.

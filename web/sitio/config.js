@@ -2,9 +2,10 @@
 window.TAURO_CONFIG = Object.freeze({
   workspaceUrl: 'https://tauro-finanzas-app.pages.dev/',
   ads: {
-    enabled: false,
+    enabled: true,
+    allowedOrigins: ['https://tauro-finanzas.pages.dev'],
     client: 'ca-pub-7237143913002888',
     slots: { home: '6829102265', guide: '1576775585' },
-    certifiedCmpConfigured: false
+    certifiedCmpConfigured: true
   }
 });
