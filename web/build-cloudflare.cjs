@@ -64,6 +64,8 @@ function build(env = process.env) {
 
 module.exports = { build };
 if (require.main === module) {
-  const result = build();
-  console.log(`Preparados dos sitios separados en ${result.dist}; publicidad limitada a los orígenes configurados.`);
+  require('./prepare-ocr-assets.cjs').prepare().then(() => {
+    const result = build();
+    console.log(`Preparados dos sitios separados en ${result.dist}; OCR local incluido.`);
+  }).catch(error => { console.error(error.message); process.exitCode = 1; });
 }

@@ -1,0 +1,9 @@
+web/dist/
+web/dist-cloudflare/
+web/app/vendor/ocr/
+**/node_modules/
+*.log
+.env
+.env.*
+*.keystore
+*.jks
