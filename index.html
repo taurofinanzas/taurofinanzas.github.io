@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tauro Finanzas — tus finanzas, en tu celular</title>
+<title>Tauro Finanzas — tus cuentas en Android y web</title>
 <meta name="description" content="Cuotas, tarjetas, deudas, metas y la caja del negocio, todo en pesos y en un calendario. Gratis, hecha en Argentina.">
 <meta name="theme-color" content="#0d0a1a">
 <meta property="og:title" content="Tauro Finanzas">
@@ -206,6 +206,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,h1 .w{opacity:1;transform:none;filter:none}.mini i{transform:none}}
 </style>
+<link rel="stylesheet" href="public.css">
+<script src="config.js"></script>
+<script src="site.js" defer></script>
+<script src="ads.js" defer></script>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -216,18 +220,18 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <a class="opt" href="#negocio">Negocio</a>
   <a class="opt" href="#pro">Pro</a>
   <a class="opt" href="#faq">Preguntas</a>
-  <a class="cta" href="#bajar">Bajala gratis</a>
+  <a class="opt" href="guias/">Guías</a><a class="cta" data-app-link href="app/">Entrar a la web ↗</a>
 </div></nav>
 
 <main>
 <div class="wrap">
   <header class="hero">
     <div>
-      <span class="chip"><i></i>Gratis · Hecha en Argentina</span>
+      <span class="chip"><i></i>Android + Web · Hecha en Argentina</span>
       <h1><span class="w">Ordená</span> <span class="w" style="animation-delay:.1s">tu</span> <span class="w" style="animation-delay:.2s"><em>guita</em></span> <span class="w" style="animation-delay:.3s">sin</span> <span class="w" style="animation-delay:.4s">volverte</span> <span class="w" style="animation-delay:.5s">loco</span></h1>
-      <p class="lema rv" style="--d:.6s">Cuotas, tarjetas, deudas, metas y la caja del negocio. Todo en pesos y en un calendario, y tus datos quedan en tu celu.</p>
-      <div class="btns rv" style="--d:.75s">
-        <a class="btn pri" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app">
+      <p class="lema rv" style="--d:.6s">Cuotas, tarjetas, deudas, metas y la caja del negocio. En pesos y dólares, desde el celular o la computadora. Organizá tus cuentas y conectá tu Google Drive cuando quieras.</p>
+      <div class="btns rv" style="--d:.75s"><a class="btn pri" data-app-link href="app/">Abrir mis finanzas <span aria-hidden="true">↗</span></a>
+        <a class="btn sec" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.3 12l-9.7 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm10.8 10.9 2.4 2.4-11 6.3 8.6-8.7Zm3.7-3.7 2.8 1.6c.8.5.8 1.6 0 2l-2.8 1.6-2.6-2.6 2.6-2.6ZM5.8 2.2l11 6.3-2.4 2.4-8.6-8.7Z"/></svg>
           <span><small>Bajala en</small>Google Play</span>
         </a>
@@ -254,8 +258,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div>
 
 <div class="marq" aria-hidden="true"><div>
-  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>PIN y huella</span>
-  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>PIN y huella</span>
+  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>Bloqueo con PIN</span>
+  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>Bloqueo con PIN</span>
 </div></div>
 
 <section id="que"><div class="wrap">
@@ -278,7 +282,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <article class="card rv" style="--d:.08s"><div class="em">🎯</div><h3>Metas de ahorro</h3><p>Las vacaciones, la moto, el aguinaldo. Ves cuánto juntaste y cuánto falta.</p></article>
     <article class="card rv" style="--d:.16s"><div class="em">💵</div><h3>Pesos y dólares</h3><p>Elegís pesos o dólares al cargar un gasto y ponés la cotización. Con Pro, el blue del día se carga solo.</p></article>
     <article class="card w3 rv"><div class="em">🕐</div><h3>"Me olvidé de algo"</h3><p>¿No anotaste algo? Lo cargás con la fecha de cuando fue, o ajustás el saldo al real en un toque.</p></article>
-    <article class="card w3 rv" style="--d:.08s"><div class="em">☁️</div><h3>Copia en tu Drive</h3><p>Entrás con Google si querés y se guarda una copia en tu Drive privado. Cambiás de celu y no perdés nada.</p></article>
+    <article class="card w3 rv" style="--d:.08s"><div class="em">☁️</div><h3>Copia en tu Drive</h3><p>Conectá la misma cuenta Google en Android y en la web para sincronizar con tu Drive privado. Los cambios pendientes se muestran en tu espacio.</p></article>
   </div>
 </div></section>
 
@@ -322,7 +326,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <ul class="list">
       <li><span class="em">🗂️</span><span><b>Cuentas separadas.</b> Personal, Negocio, Casa: no se mezclan. Gratis tenés una cuenta extra.</span></li>
       <li><span class="em">🧾</span><span><b>Cierre de caja.</b> Lo que entró y salió hoy, por medio de pago, listo para mandar por WhatsApp.</span></li>
-      <li><span class="em">📑</span><span><b>Excel y PDF.</b> Movimientos, cuotas y resumen del mes para el contador. Gratis mirando un video corto, sin video con Pro.</span></li>
+      <li><span class="em">📑</span><span><b>Excel y PDF.</b> Movimientos, cuotas y resumen del mes para el contador. En Android, gratis mirando un video corto; en la web, exportación disponible.</span></li>
     </ul>
   </div>
   <div class="wa rv" style="--d:.15s" aria-label="Ejemplo de cierre de caja enviado por WhatsApp">
@@ -332,16 +336,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </div></section>
 
 <section id="pro"><div class="wrap">
-  <div class="c rv"><span class="kick">Planes</span><h2>Gratis de verdad. Pro si querés más.</h2><p class="sub">Lo importante es gratis para siempre. Pro saca los anuncios y destraba los extras.</p></div>
+  <div class="c rv"><span class="kick">Planes Android</span><h2>Gratis de verdad. Pro si querés más.</h2><p class="sub">En Android, Pro saca los anuncios y destraba extras. La web permite exportar sin video y todavía no vincula las suscripciones de Play.</p></div>
   <div class="plans">
     <div class="plan rv">
-      <h3>Gratis</h3><div class="p">$ 0</div><small style="color:var(--mut)">Con un anuncio chico arriba</small>
+      <h3>Gratis</h3><div class="p">$ 0</div><small style="color:var(--mut)">En Android, con un anuncio chico arriba</small>
       <ul>
         <li>Movimientos, cuotas, calendario y gráficos</li>
         <li>Préstamos, fiados y presupuestos</li>
         <li>1 cuenta extra (ej. Negocio) y 1 meta</li>
-        <li>Cierre de caja viendo un anuncio corto</li>
-        <li>Excel y PDF mirando un video corto</li>
+        <li>Cierre de caja (video opcional en Android)</li>
+        <li>Excel y PDF (sin video en la web)</li>
         <li>Copia en Google Drive y PIN</li>
       </ul>
     </div>
@@ -363,10 +367,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <section id="privacidad"><div class="wrap">
   <div class="c rv"><span class="kick">Privacidad</span><h2>Tu plata es tuya, tus datos también</h2><p class="sub">No tenemos servidores propios. Así de simple.</p></div>
   <div class="priv">
-    <div class="rv"><span>📱</span><b>Quedan en tu celu</b><p>Tus movimientos se guardan solo en tu teléfono.</p></div>
-    <div class="rv" style="--d:.08s"><span>🔑</span><b>Sin claves del banco</b><p>No entra a tus cuentas. Los avisos y mails que pegás se leen en el celu.</p></div>
+    <div class="rv"><span>📱</span><b>En tu dispositivo</b><p>Tus movimientos se guardan en tu dispositivo o navegador. Drive es opcional.</p></div>
+    <div class="rv" style="--d:.08s"><span>🔑</span><b>Sin claves del banco</b><p>Los textos que pegás se procesan en tu dispositivo; no hacen falta tus credenciales bancarias.</p></div>
     <div class="rv" style="--d:.16s"><span>🗄️</span><b>Drive privado</b><p>La copia usa <code>drive.appdata</code>: una carpeta oculta que solo esta app ve.</p></div>
-    <div class="rv" style="--d:.24s"><span>🔒</span><b>PIN y huella</b><p>Bloqueá la app para que nadie vea tus números.</p></div>
+    <div class="rv" style="--d:.24s"><span>🔒</span><b>Bloqueo con PIN</b><p>Bloqueá la app para que nadie vea tus números.</p></div>
   </div>
   <p class="c" style="margin-top:28px"><a href="privacidad.html">Leé la política de privacidad completa →</a></p>
 </div></section>
@@ -375,11 +379,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="c rv"><span class="kick">Preguntas</span><h2>Preguntas frecuentes</h2></div>
   <div class="faq rv">
     <details><summary>¿Es gratis?</summary><p>Sí. Tiene un anuncio chico arriba para mantenerla, y nunca te tapa lo que estás cargando. No hay anuncios que salten de golpe. Pro (muy pronto) lo saca.</p></details>
-    <details><summary>¿Necesito crear una cuenta?</summary><p>No. Abrís la app y empezás a cargar. Entrar con Google es opcional, solo para la copia en Drive.</p></details>
+    <details><summary>¿Necesito crear una cuenta?</summary><p>Podés empezar sin cuenta. Conectá Google cuando quieras sincronizar Android y web. En una computadora compartida, cerrá sesión antes de irte.</p></details>
     <details><summary>¿Se conecta con mi banco o Mercado Pago?</summary><p>No entra a tus cuentas ni te pide claves. Si querés, pegás o compartís el aviso o el mail del pago y la app te arma el movimiento.</p></details>
     <details><summary>¿Sirve para mi negocio?</summary><p>Sí: llevás el negocio en una cuenta aparte y mandás el cierre de caja del día por WhatsApp.</p></details>
     <details><summary>¿Qué pasa si cambio o pierdo el celu?</summary><p>Si activaste la copia en tu Google Drive, la recuperás desde ahí. Si no, los datos quedan solo en el teléfono viejo.</p></details>
-    <details><summary>¿Funciona sin internet?</summary><p>Sí. Solo necesitás conexión para la copia en Drive, el dólar blue y los anuncios.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Podés cargar y consultar tus datos sin conexión después de abrir la aplicación web por primera vez. Google Drive y los precios actualizados necesitan internet. Los avisos automáticos de vencimiento y la lectura de notificaciones funcionan en Android.</p></details>
   </div>
 </div></section>
 
@@ -388,16 +392,20 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <h2>Empezá hoy a ver en qué<br>se te va la guita</h2>
     <p class="sub" style="margin-inline:auto">Gratis, en pesos y sin crear cuenta.</p>
     <div class="btns">
-      <a class="btn pri" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.3 12l-9.7 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm10.8 10.9 2.4 2.4-11 6.3 8.6-8.7Zm3.7-3.7 2.8 1.6c.8.5.8 1.6 0 2l-2.8 1.6-2.6-2.6 2.6-2.6ZM5.8 2.2l11 6.3-2.4 2.4-8.6-8.7Z"/></svg><span><small>Bajala en</small>Google Play</span></a>
+      <a class="btn sec" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.3 12l-9.7 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm10.8 10.9 2.4 2.4-11 6.3 8.6-8.7Zm3.7-3.7 2.8 1.6c.8.5.8 1.6 0 2l-2.8 1.6-2.6-2.6 2.6-2.6ZM5.8 2.2l11 6.3-2.4 2.4-8.6-8.7Z"/></svg><span><small>Bajala en</small>Google Play</span></a>
     </div>
       <p class="nota-play" style="font-size:.85rem;color:var(--mut);margin:10px 0 0">Está en prueba cerrada en Google Play hasta fin de diciembre. Si el enlace no te abre, todavía no salió para todos.</p>
   </div>
 </div></section>
 </main>
 
+<section class="web-section wrap" id="web"><div><span class="chip">TAMBIÉN EN TU COMPUTADORA</span><h2>Tu plata sigue con vos.<br>En una pantalla más grande.</h2><p>Cargá movimientos, revisá tus cuotas y mirá tus gráficos desde el navegador. Con Google Drive, llevá tus cuentas entre Android y la web.</p><a class="btn pri" data-app-link href="app/">Entrar a Tauro Finanzas ↗</a></div><div class="web-points"><p><b>01 · Todas tus cuentas</b><span>Pesos, dólares, metas e inversiones.</span></p><p><b>02 · Tu Drive, tu copia</b><span>Conexión opcional con tu cuenta Google.</span></p><p><b>03 · Exportá cuando quieras</b><span>Movimientos en Excel, resumen en PDF y copia completa.</span></p></div></section>
+<section class="wrap guide-promo"><span class="chip">IDEAS PARA ORGANIZARTE</span><h2>Una herramienta sirve más<br>cuando sabés cómo usarla.</h2><div class="guide-grid"><a href="guias/cuentas.html"><small>CUENTAS</small><h3>Separá la casa del negocio</h3><p>Una forma de registrar lo que entra, lo que sale y las transferencias.</p></a><a href="guias/cuotas.html"><small>CUOTAS</small><h3>Lo pendiente y lo pagado</h3><p>Armá tu calendario sin contar dos veces el mismo gasto.</p></a><a href="guias/copias.html"><small>TUS DATOS</small><h3>Cambiá de dispositivo con una copia</h3><p>Qué revisar antes de pasar de Android al navegador.</p></a></div></section>
+<aside class="public-ad wrap" data-ad-slot="home" aria-label="Publicidad" hidden></aside>
+<section class="sponsor-card wrap"><div><span class="chip">PATROCINIOS</span><h2>Tu marca puede acompañar<br>a quienes se organizan.</h2><p>Espacios identificados para marcas y servicios afines a la comunidad de Tauro Finanzas.</p></div><a class="btn sec" href="publicidad.html">Conocer los espacios ↗</a></section>
 <footer><div class="wrap">
   <span>Contacto: <a href="mailto:taurofinanzas.app@gmail.com">taurofinanzas.app@gmail.com</a></span>
-  <span><a href="privacidad.html">Privacidad</a> · © Tauro Finanzas</span>
+  <span><a href="guias/">Guías</a> · <a href="publicidad.html">Publicidad y patrocinios</a> · <a href="privacidad.html">Privacidad</a> · <button type="button" data-ad-preferences>Privacidad de anuncios</button> · © Tauro Finanzas</span>
 </div></footer>
 
 <script>
