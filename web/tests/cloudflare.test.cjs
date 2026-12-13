@@ -37,3 +37,11 @@ test('Cloudflare rechaza publicaciones sin separación o con orígenes inválido
     assert.throws(() => build({ TAURO_PUBLIC_URL: good, TAURO_APP_URL: bad }));
   }
 });
+
+test('El build anterior conserva la app funcional aunque el acceso principal cambie de origen', () => {
+  require('../build.cjs');
+  const oldApp = path.join(__dirname, '../dist/sitio/app');
+  assert.equal(fs.readFileSync(path.join(oldApp, 'app.js'), 'utf8'), fs.readFileSync(path.join(__dirname, '../app/app.js'), 'utf8'));
+  assert.match(fs.readFileSync(path.join(oldApp, 'index.html'), 'utf8'), /id="app"/);
+  assert.equal(fs.existsSync(path.join(oldApp, 'migration.js')), false);
+});
