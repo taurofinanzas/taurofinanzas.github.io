@@ -1,5 +1,7 @@
 # Publicación en Cloudflare Pages · 13/12/2026
 
+**Actualización:** integración AdSense activa por instrucción explícita del usuario, commit `50a1fc0d6710c849847dc4fc5b66c6f8ce057785`. El build habilita anuncios únicamente si el origen público coincide con la lista permitida de `sitio/config.js`; el cargador vuelve a comprobarla en el navegador. El panel AdSense confirmó anuncios automáticos ACTIVADO, mientras la aprobación del sitio sigue pendiente. Ver `ACTIVACION-ADSENSE.md`; esta actualización sustituye las notas anteriores que describían el build con anuncios forzosamente apagados.
+
 Autorizada por el usuario después del estudio de alojamiento. GitHub conserva el código; Cloudflare sirve archivos estáticos. No se necesita una computadora encendida, funciones de servidor ni una base de datos nueva. Drive conserva el mismo proyecto OAuth, `appDataFolder` y `finanzas.json`.
 
 ## Configuración publicada
