@@ -28,8 +28,10 @@
   }
   function start({kind,identity,onDraft,notify}){
     if(active){notify('Ya hay una lectura en curso. Esperá a que termine.');return;}
-    const owner=identity(),input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';
-    input.onchange=()=>{const file=input.files?.[0];input.value='';if(file)read(file);};input.click();
+    const owner=identity(),input=document.createElement('input');input.type='file';input.accept='image/png,image/jpeg,image/webp';input.hidden=true;
+    document.body.append(input);
+    input.addEventListener('cancel',()=>input.remove(),{once:true});
+    input.onchange=()=>{const file=input.files?.[0];input.value='';input.remove();if(file)read(file);};input.click();
     async function read(file){
       if(active)return;active=true;
       let worker,canvas,cancelled=false,timer;
