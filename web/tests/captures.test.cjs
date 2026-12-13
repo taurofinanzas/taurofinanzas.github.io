@@ -45,7 +45,7 @@ test('Cambiar de identidad o cuenta contable bloquea Guardar de un formulario an
     f.onsubmit({submitter:{value:'ok'},preventDefault(){prevented=true;}});assert.equal(writes,0);assert.equal(closed,true);assert.equal(prevented,true);
   }
 });
-function runner({cancel=false,changeOwner=false}={}){
+function runner({cancel=false,changeOwner=false,native=false}={}){
   let owner='A',drafts=[],messages=[],terminated=0,dialog,input,workerOptions,resolveRecognition;
   class Element{
     constructor(tag){this.tag=tag;this.children=[];this.listeners={};this.style={};this.open=false;this.nodes={};}
@@ -59,6 +59,7 @@ function runner({cancel=false,changeOwner=false}={}){
   const document={baseURI:'https://private.example/',head:new Element('head'),body:new Element('body'),createElement(tag){const el=new Element(tag);if(tag==='dialog')dialog=el;return el;}};
   const ctx=vm.createContext({window:{TauroCaptureParser:P,Tesseract:{createWorker:async(_lang,_mode,options)=>{workerOptions=options;return{setParameters:async()=>{},recognize:()=>new Promise(resolve=>resolveRecognition=resolve),terminate:async()=>{terminated++;}};}}},document,URL:{createObjectURL:()=> 'blob:local',revokeObjectURL(){}},Image:class{naturalWidth=100;naturalHeight=100;decode(){return Promise.resolve();}},setTimeout,clearTimeout,Promise,Error});
   ctx.URL=class extends URL{static createObjectURL(){return'blob:local';}static revokeObjectURL(){}};
+  if(native)ctx.window.Capacitor={isNativePlatform:()=>true};
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../app/capture.js'),'utf8'),ctx);
   return{async run(){ctx.window.TauroCapture.start({kind:'card',identity:()=>owner,onDraft:d=>drafts.push(d),notify:m=>messages.push(m)});
     for(let i=0;!resolveRecognition&&i<20;i++)await new Promise(setImmediate);
@@ -70,7 +71,11 @@ function runner({cancel=false,changeOwner=false}={}){
 }
 test('OCR usa solo recursos del mismo origen y espera Revisar borrador',async()=>{
   const r=await runner().run();assert.equal(r.drafts.length,1);assert.equal(r.terminated,1);assert.equal(r.workerOptions.workerBlobURL,false);
+  assert.equal(r.workerOptions.gzip,true);
   for(const k of ['workerPath','corePath','langPath'])assert.ok(r.workerOptions[k].startsWith('https://private.example/vendor/ocr/'));
+});
+test('Android carga el modelo que AAPT ya descomprimió en el APK',async()=>{
+  const r=await runner({native:true}).run();assert.equal(r.workerOptions.gzip,false);assert.equal(r.drafts.length,1);
 });
 test('Cancelar o cambiar de cuenta durante OCR descarta el resultado',async()=>{
   for(const options of [{cancel:true},{changeOwner:true}]){const r=await runner(options).run();assert.equal(r.drafts.length,0);assert.ok(r.terminated>=1);}

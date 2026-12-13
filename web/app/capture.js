@@ -46,7 +46,8 @@
         canvas=await canvasFor(file);if(!valid())return;
         const T=await library();if(!valid())return;
         timer=setTimeout(()=>{cancel();notify('La lectura tardó demasiado. Probá recortar la imagen o cargarla manualmente.');},120000);
-        worker=await T.createWorker('spa',1,{workerPath:local('vendor/ocr/worker.min.js'),corePath:local('vendor/ocr/core'),langPath:local('vendor/ocr/lang'),workerBlobURL:false,logger:m=>{
+        // AAPT expands *.gz assets and removes that suffix inside Android APKs.
+        worker=await T.createWorker('spa',1,{workerPath:local('vendor/ocr/worker.min.js'),corePath:local('vendor/ocr/core'),langPath:local('vendor/ocr/lang'),gzip:!window.Capacitor?.isNativePlatform?.(),workerBlobURL:false,logger:m=>{
           if(!valid())return;status.textContent=m.status==='recognizing text'?'Leyendo texto…':'Preparando lector local…';progress.value=Number(m.progress)||0;
         }});
         if(!valid())return;
