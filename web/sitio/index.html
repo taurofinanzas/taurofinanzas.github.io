@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta name="google-adsense-account" content="ca-pub-7237143913002888">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tauro Finanzas — tus cuentas en Android y web</title>
+<meta name="description" content="Cuotas, tarjetas, deudas, metas y la caja del negocio, todo en pesos y en un calendario. Gratis, hecha en Argentina.">
+<meta name="theme-color" content="#0d0a1a">
+<meta property="og:title" content="Tauro Finanzas">
+<meta property="og:description" content="Ordená tu guita sin volverte loco. Gratis, en pesos, hecha en Argentina.">
+<meta property="og:image" content="img/inicio.webp">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#0d0a1a;--bg2:#15102a;--card:#171230;--line:#2a2350;--vi:#8b5cf6;--in:#6366f1;--li:#c4b5fd;--tx:#f1ecff;--mut:#9d93c4;--g:#34d399;--r:#fb7185;--y:#fbbf24;--b:#38bdf8}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:var(--li)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--li);outline-offset:3px;border-radius:8px}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* fondo: auroras que se mueven + grilla tenue */
+.bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;animation:drift 22s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:620px;height:620px;background:#7c3aed;top:-220px;right:-160px}
+.bg i:nth-child(2){width:520px;height:520px;background:#4f46e5;top:40%;left:-260px;animation-duration:28s;opacity:.3}
+.bg i:nth-child(3){width:420px;height:420px;background:#0e9f6e;bottom:-200px;right:10%;animation-duration:26s;opacity:.18}
+@keyframes drift{to{transform:translate(-80px,90px) scale(1.15)}}
+.bg::after{content:"";position:absolute;inset:0;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 0%,#000 20%,transparent 70%)}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:20;transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+nav.top.s{background:rgba(13,10,26,.72);backdrop-filter:blur(14px) saturate(140%);border-color:#ffffff12}
+nav.top .wrap{display:flex;align-items:center;gap:22px;height:64px}
+nav.top b{color:#fff;display:flex;align-items:center;gap:10px;margin-right:auto;font-size:1.05rem;letter-spacing:-.01em}
+nav.top b img{width:30px;height:30px;border-radius:9px;box-shadow:0 0 20px #8b5cf688}
+nav.top a{text-decoration:none;color:#cfc9e6;font-size:.94rem;transition:color .2s}
+nav.top a:hover{color:#fff}
+nav.top .cta{background:#fff;color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:700}
+nav.top .cta:hover{color:var(--bg);box-shadow:0 0 0 4px #ffffff22}
+@media(max-width:760px){nav.top a.opt{display:none}}
+
+/* botones */
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:10px;padding:14px 24px;border-radius:16px;font-weight:700;text-decoration:none;border:1px solid #ffffff22;cursor:pointer;font-size:1rem;font-family:inherit;transition:transform .2s,box-shadow .2s;color:#fff;background:#ffffff0d}
+.btn:hover{transform:translateY(-2px)}
+.btn.pri{background:linear-gradient(135deg,var(--vi),var(--in));border-color:transparent;box-shadow:0 10px 30px #7c3aed66}
+.btn.pri:hover{box-shadow:0 16px 40px #7c3aed99}
+.btn.pri::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+.btn svg{width:20px;height:20px;flex:none}
+.btn small{display:block;font-weight:500;font-size:.72rem;opacity:.8;line-height:1}
+.btn span{line-height:1.15;text-align:left}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:56px 0 64px;min-height:calc(100vh - 64px)}
+@media(max-width:880px){.hero{grid-template-columns:1fr;text-align:center;min-height:0;padding-top:36px}.hero .btns,.hero .pills{justify-content:center}}
+.chip{display:inline-flex;align-items:center;gap:8px;background:#ffffff0d;border:1px solid #ffffff1a;color:var(--li);border-radius:99px;padding:6px 14px 6px 8px;font-size:.85rem;font-weight:600}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 #34d39988;animation:pulse 2s infinite;margin-left:4px}
+@keyframes pulse{70%{box-shadow:0 0 0 10px #34d39900}100%{box-shadow:0 0 0 0 #34d39900}}
+h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.02;margin:20px 0 18px;color:#fff;letter-spacing:-.035em;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(90deg,#c4b5fd,#8b5cf6,#34d399,#c4b5fd);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+h1 .w{display:inline-block;opacity:0;transform:translateY(.4em);filter:blur(8px);animation:wordIn .8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes wordIn{to{opacity:1;transform:none;filter:none}}
+.lema{font-size:1.2rem;color:#cfc9e6;margin:0 0 30px;max-width:34ch}
+@media(max-width:880px){.lema{margin-inline:auto}}
+.pills{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;color:var(--mut);font-size:.9rem}
+.pills span::before{content:"✓ ";color:var(--g);font-weight:800}
+
+/* celular con capturas reales */
+.stage{position:relative;height:600px;display:grid;place-items:center;perspective:1200px}
+.phone{position:relative;width:280px;aspect-ratio:9/19.5;background:#05030c;border-radius:44px;padding:10px;box-shadow:0 0 0 2px #3a3070,0 0 0 9px #1a1435,0 40px 100px #000c,0 0 120px #7c3aed55;transform:rotateY(-12deg) rotateX(6deg);transition:transform .2s ease-out;animation:float 7s ease-in-out infinite}
+@keyframes float{50%{translate:0 -14px}}
+.phone::before{content:"";position:absolute;top:18px;left:50%;width:84px;height:22px;background:#05030c;border-radius:20px;transform:translateX(-50%);z-index:3}
+.screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--bg2)}
+.screen img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s,transform 1.4s}
+.screen img.on{opacity:1;transform:none}
+.dots{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);display:flex;gap:8px}
+.dots button{width:8px;height:8px;border-radius:9px;border:0;padding:0;background:#ffffff33;cursor:pointer;transition:width .3s,background .3s}
+.dots button.on{width:26px;background:var(--li)}
+.fl{position:absolute;z-index:4;background:rgba(23,18,48,.78);backdrop-filter:blur(12px);border:1px solid #ffffff1f;border-radius:16px;padding:10px 14px;font-size:.82rem;box-shadow:0 18px 40px #0008;display:flex;align-items:center;gap:10px;white-space:nowrap;animation:float 6s ease-in-out infinite}
+.fl b{display:block;font-size:.95rem}
+.fl .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:1.05rem}
+.fl.a{top:70px;left:-10px;animation-delay:-1s}.fl.b{top:46%;right:-18px;animation-delay:-3s}.fl.c{bottom:60px;left:0;animation-delay:-2s}
+@media(max-width:520px){.stage{height:540px}.phone{width:240px}.fl.a{left:0}.fl.b{right:0}.fl{font-size:.74rem}}
+.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+
+/* marquesina */
+.marq{border-block:1px solid #ffffff10;background:#ffffff05;overflow:hidden;padding:16px 0;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.marq div{display:flex;gap:44px;width:max-content;animation:mq 40s linear infinite;color:#cfc9e6;font-weight:600}
+.marq span::before{content:"✦";color:var(--vi);margin-right:44px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* secciones */
+section{padding:96px 0}
+.kick{color:var(--li);font-weight:700;font-size:.82rem;letter-spacing:.14em;text-transform:uppercase}
+h2{color:#fff;font-size:clamp(1.9rem,4.6vw,2.9rem);line-height:1.1;margin:10px 0 12px;letter-spacing:-.025em}
+.sub{color:var(--mut);margin:0 0 44px;max-width:56ch;font-size:1.08rem}
+.c{text-align:center}.c .sub{margin-inline:auto}
+
+/* bento con brillo que sigue al mouse */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.card{position:relative;background:linear-gradient(180deg,#1a1434,#130f27);border:1px solid var(--line);border-radius:22px;padding:26px;overflow:hidden;grid-column:span 2;transition:transform .3s,border-color .3s}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--x,50%) var(--y,0%),#8b5cf633,transparent 45%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card:hover{transform:translateY(-4px);border-color:#8b5cf677}
+.card:hover::before{opacity:1}
+.card.w3{grid-column:span 3}.card.w4{grid-column:span 4}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr}.card,.card.w3,.card.w4{grid-column:span 1}.card:last-child{grid-column:1/-1}}
+@media(max-width:580px){.bento{grid-template-columns:1fr}}
+.card .em{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:1.5rem;background:#ffffff0d;border:1px solid #ffffff14;margin-bottom:16px}
+.card h3{margin:0 0 6px;color:#fff;font-size:1.15rem}
+.card p{margin:0;color:#b7aed6;font-size:.96rem}
+.mini{display:flex;gap:6px;margin-top:18px;align-items:flex-end;height:70px}
+.mini i{flex:1;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--vi),var(--in));transform-origin:bottom;transform:scaleY(0);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.on .mini i{transform:scaleY(1)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-top:18px}
+.cal i{aspect-ratio:1;border-radius:7px;background:#ffffff0a;font-style:normal;font-size:.68rem;display:grid;place-items:center;color:var(--mut)}
+.cal i.d{background:#fbbf2426;color:var(--y);font-weight:700}.cal i.f{background:#38bdf826;color:var(--b);font-weight:700}.cal i.t{outline:2px solid var(--vi);color:#fff}
+
+/* capturas */
+.shots{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.shot{width:220px;border-radius:30px;padding:7px;background:#05030c;box-shadow:0 0 0 1px #3a3070,0 30px 60px #000a;transition:transform .4s}
+.shot img{border-radius:24px}
+.shot:nth-child(odd){transform:translateY(30px)}
+.shot:hover{transform:translateY(-8px) scale(1.03)}
+.shot figcaption{text-align:center;color:var(--mut);font-size:.88rem;padding:10px 0 4px}
+
+/* temas */
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+@media(max-width:880px){.temas{grid-template-columns:1fr}}
+.sw{display:flex;flex-wrap:wrap;gap:12px}
+.sw button{display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;border:1px solid #ffffff1a;background:#ffffff08;color:#fff;font:600 .95rem inherit;font-family:inherit;cursor:pointer;transition:transform .2s,border-color .2s}
+.sw button:hover{transform:translateY(-2px)}
+.sw button.on{border-color:var(--li);background:#ffffff14}
+.sw i{width:30px;height:30px;border-radius:9px;box-shadow:inset 0 0 0 1px #ffffff33}
+.sw small{font-size:.7rem;color:var(--y);margin-left:2px}
+.tprev{max-width:340px;margin:0 auto;border-radius:28px;padding:22px;background:var(--tb,#120e24);box-shadow:0 30px 80px #000a,0 0 0 1px #ffffff1a;transition:background .5s}
+.tprev .hd{border-radius:20px;padding:20px;color:var(--tt,#fff);background:var(--th,linear-gradient(135deg,#7c3aed,#db2777));transition:background .5s,color .5s}
+.tprev .hd small{opacity:.85}
+.tprev .hd b{display:block;font-size:2rem;letter-spacing:-.02em}
+.tprev .rw{display:flex;justify-content:space-between;margin-top:12px;padding:12px 14px;border-radius:14px;background:#ffffff10;color:var(--tc,#ece9f7);font-size:.9rem;transition:color .5s}
+.tprev .chiste{text-align:center;color:var(--mut);font-size:.9rem;margin:14px 0 0;min-height:1.6em}
+
+/* negocio */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+@media(max-width:880px){.split{grid-template-columns:1fr}}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.list li{display:flex;gap:14px;align-items:flex-start;color:#cfc9e6}
+.list li b{color:#fff}
+.list .em{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#ffffff0d;border:1px solid #ffffff14}
+.wa{max-width:380px;margin:0 auto;background:#0b141a;border-radius:24px;padding:18px;box-shadow:0 30px 80px #000b,0 0 0 1px #ffffff14}
+.wa-h{display:flex;align-items:center;gap:10px;color:#e9edef;font-weight:600;padding-bottom:14px;border-bottom:1px solid #ffffff12;margin-bottom:14px}
+.wa-h i{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--vi),var(--in))}
+.wa-h small{display:block;color:#8696a0;font-weight:400;font-size:.75rem}
+.bub{background:#005c4b;color:#e9edef;border-radius:12px 12px 2px 12px;padding:12px 14px;font:.86rem/1.55 ui-monospace,Consolas,monospace;margin-left:auto;max-width:92%;white-space:pre-line;min-height:9.5em}
+.bub .cur{display:inline-block;width:7px;height:1em;background:#e9edef;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.bub small{display:block;text-align:right;color:#8696a0;font-size:.7rem;margin-top:4px}
+
+/* precios */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:880px;margin:0 auto}
+@media(max-width:760px){.plans{grid-template-columns:1fr}}
+.plan{border-radius:24px;padding:32px;background:var(--card);border:1px solid var(--line)}
+.plan h3{margin:0;color:#fff;font-size:1.4rem}
+.plan .p{font-size:2.4rem;font-weight:800;color:#fff;margin:8px 0 4px;letter-spacing:-.02em}
+.plan .p small{font-size:.95rem;color:var(--mut);font-weight:500}
+.plan ul{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.plan li{padding-left:28px;position:relative;color:#cfc9e6}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--g);font-weight:800}
+.plan li.no::before{content:"·";color:var(--mut)}
+.plan.pro{position:relative;background:linear-gradient(var(--card),var(--card)) padding-box,conic-gradient(from var(--a),#8b5cf6,#34d399,#6366f1,#fb7185,#8b5cf6) border-box;border:2px solid transparent;animation:spin 6s linear infinite;box-shadow:0 30px 80px #7c3aed33}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.tag{position:absolute;top:-13px;right:24px;background:linear-gradient(135deg,var(--vi),var(--in));color:#fff;font-size:.78rem;font-weight:700;padding:4px 12px;border-radius:99px}
+
+/* privacidad */
+.priv{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.priv div{background:#ffffff06;border:1px solid #ffffff12;border-radius:18px;padding:22px}
+.priv b{display:block;color:#fff;margin:10px 0 4px}
+.priv p{margin:0;color:#b7aed6;font-size:.94rem}
+.priv span{font-size:1.5rem}
+
+/* faq */
+.faq{max-width:760px;margin:0 auto}
+details{border-bottom:1px solid #ffffff14}
+summary{cursor:pointer;list-style:none;padding:20px 40px 20px 0;font-weight:600;color:#fff;font-size:1.06rem;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:50%;translate:0 -50%;font-size:1.5rem;color:var(--li);transition:rotate .3s}
+details[open] summary::after{rotate:45deg}
+details p{margin:0 0 20px;color:#b7aed6;animation:fadeD .4s}
+@keyframes fadeD{from{opacity:0;transform:translateY(-6px)}}
+
+/* cierre */
+.final{position:relative;text-align:center;border-radius:32px;padding:72px 24px;background:radial-gradient(circle at 50% 0%,#7c3aed55,transparent 60%),var(--bg2);border:1px solid var(--line);overflow:hidden}
+.final h2{font-size:clamp(2rem,5vw,3.2rem)}
+.final .btns{justify-content:center}
+footer{padding:44px 0;color:var(--mut);font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+/* aparición al scrollear */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0s)}
+.rv.on{opacity:1;transform:none}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv,h1 .w{opacity:1;transform:none;filter:none}.mini i{transform:none}}
+</style>
+<link rel="stylesheet" href="public.css">
+<script src="config.js"></script>
+<script src="site.js" defer></script>
+<script src="ads.js" defer></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<nav class="top" id="nav"><div class="wrap">
+  <b><img src="icon.svg" alt="">Tauro Finanzas</b>
+  <a class="opt" href="#que">Qué hace</a>
+  <a class="opt" href="#negocio">Negocio</a>
+  <a class="opt" href="#pro">Pro</a>
+  <a class="opt" href="#faq">Preguntas</a>
+  <a class="opt" href="guias/">Guías</a><a class="cta" data-app-link href="app/">Entrar a la web ↗</a>
+</div></nav>
+
+<main>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <span class="chip"><i></i>Android + Web · Hecha en Argentina</span>
+      <h1><span class="w">Ordená</span> <span class="w" style="animation-delay:.1s">tu</span> <span class="w" style="animation-delay:.2s"><em>guita</em></span> <span class="w" style="animation-delay:.3s">sin</span> <span class="w" style="animation-delay:.4s">volverte</span> <span class="w" style="animation-delay:.5s">loco</span></h1>
+      <p class="lema rv" style="--d:.6s">Cuotas, tarjetas, deudas, metas y la caja del negocio. En pesos y dólares, desde el celular o la computadora. Organizá tus cuentas y conectá tu Google Drive cuando quieras.</p>
+      <div class="btns rv" style="--d:.75s"><a class="btn pri" data-app-link href="app/">Abrir mis finanzas <span aria-hidden="true">↗</span></a>
+        <a class="btn sec" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.3 12l-9.7 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm10.8 10.9 2.4 2.4-11 6.3 8.6-8.7Zm3.7-3.7 2.8 1.6c.8.5.8 1.6 0 2l-2.8 1.6-2.6-2.6 2.6-2.6ZM5.8 2.2l11 6.3-2.4 2.4-8.6-8.7Z"/></svg>
+          <span><small>Bajala en</small>Google Play</span>
+        </a>
+      </div>
+      <p class="nota-play rv" style="--d:.8s;font-size:.85rem;color:var(--mut);margin:10px 0 0">Está en prueba cerrada en Google Play hasta fin de diciembre. Si el enlace no te abre, todavía no salió para todos.</p>
+      <div class="pills rv" style="--d:.9s"><span>En pesos y dólares</span><span>Funciona sin internet</span><span>Sin claves del banco</span></div>
+    </div>
+
+    <div class="stage" id="stage" aria-label="Capturas de la app">
+      <div class="phone" id="phone">
+        <div class="screen" id="screen">
+          <img class="on" src="img/alto-inicio.webp" alt="Inicio: saldo, deudas y cuánto podés gastar hoy" width="540" height="1125">
+          <img src="img/alto-cal.webp" alt="Calendario de pagos" width="540" height="1125" loading="lazy">
+          <img src="img/alto-comp.webp" alt="Cuotas y gastos fijos" width="540" height="1125" loading="lazy">
+          <img src="img/alto-stats.webp" alt="Gráficos por segmento" width="540" height="1125" loading="lazy">
+        </div>
+        <div class="dots" id="dots"></div>
+      </div>
+      <div class="fl a" aria-hidden="true"><span class="ic" style="background:#34d39922">💼</span><span>Sueldo<b class="g">+$ 520.000</b></span></div>
+      <div class="fl b" aria-hidden="true"><span class="ic" style="background:#fbbf2422">📺</span><span>TV · cuota 3/12<b class="y">-$ 38.000</b></span></div>
+      <div class="fl c" aria-hidden="true"><span class="ic" style="background:#8b5cf633">🎯</span><span>Meta: la moto<b>68% juntado</b></span></div>
+    </div>
+  </header>
+</div>
+
+<div class="marq" aria-hidden="true"><div>
+  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>Bloqueo con PIN</span>
+  <span>Cuotas</span><span>Tarjetas</span><span>Calendario</span><span>Préstamos y fiados</span><span>Metas de ahorro</span><span>Dólar blue</span><span>Cierre de caja</span><span>Presupuestos</span><span>Copia en Drive</span><span>Bloqueo con PIN</span>
+</div></div>
+
+<section id="que"><div class="wrap">
+  <div class="c rv"><span class="kick">Qué hace</span><h2>Todo lo que necesitás, nada que sobre</h2>
+  <p class="sub">Pensada para cómo manejamos la plata acá: cuotas, tarjetas, varias billeteras y el dólar.</p></div>
+  <div class="bento">
+    <article class="card w4 rv">
+      <div class="em">📅</div><h3>Calendario de pagos</h3>
+      <p>Ves qué vence cada día: cuotas, gastos fijos y lo que anotaste. Tocás un día y lo corregís.</p>
+      <div class="cal" aria-hidden="true"><i>1</i><i>2</i><i class="d">3</i><i>4</i><i>5</i><i class="f">6</i><i>7</i><i>8</i><i>9</i><i class="t">10</i><i>11</i><i class="d">12</i><i>13</i><i>14</i></div>
+    </article>
+    <article class="card rv" style="--d:.08s"><div class="em">💳</div><h3>Cuotas y tarjetas</h3><p>Cargás una compra en 12 cuotas y la app te dice cuánto falta, mes a mes.</p></article>
+    <article class="card rv"><div class="em">📩</div><h3>Desde el aviso o el mail</h3><p>Pegás o compartís la notificación o el mail del banco o la billetera, y te propone el movimiento listo.</p></article>
+    <article class="card w4 rv" style="--d:.08s">
+      <div class="em">📊</div><h3>Gráficos y presupuestos</h3>
+      <p>En qué se te va la plata y si te pasás del límite. Tocás la torta o una barra y te dice el número exacto.</p>
+      <div class="mini" aria-hidden="true"><i style="height:45%"></i><i style="height:70%;transition-delay:.08s"></i><i style="height:38%;transition-delay:.16s"></i><i style="height:90%;transition-delay:.24s"></i><i style="height:60%;transition-delay:.32s"></i><i style="height:76%;transition-delay:.4s"></i><i style="height:52%;transition-delay:.48s"></i></div>
+    </article>
+    <article class="card rv"><div class="em">🤝</div><h3>Préstamos y fiados</h3><p>Lo que te deben clientes, amigos y familia, y lo que debés vos.</p></article>
+    <article class="card rv" style="--d:.08s"><div class="em">🎯</div><h3>Metas de ahorro</h3><p>Las vacaciones, la moto, el aguinaldo. Ves cuánto juntaste y cuánto falta.</p></article>
+    <article class="card rv" style="--d:.16s"><div class="em">💵</div><h3>Pesos y dólares</h3><p>Elegís pesos o dólares al cargar un gasto y ponés la cotización. Con Pro, el blue del día se carga solo.</p></article>
+    <article class="card w3 rv"><div class="em">🕐</div><h3>"Me olvidé de algo"</h3><p>¿No anotaste algo? Lo cargás con la fecha de cuando fue, o ajustás el saldo al real en un toque.</p></article>
+    <article class="card w3 rv" style="--d:.08s"><div class="em">☁️</div><h3>Copia en tu Drive</h3><p>Conectá la misma cuenta Google en Android y en la web para sincronizar con tu Drive privado. Los cambios pendientes se muestran en tu espacio.</p></article>
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <div class="c rv"><span class="kick">Así se ve</span><h2>Clara, oscura y al grano</h2><p class="sub">Montos grandes que no se cortan, colores que te dicen qué es cada cosa y el botón + siempre a mano. Tocás una tarjeta y vas directo a esa sección.</p></div>
+  <div class="shots">
+    <figure class="shot rv"><img src="img/inicio.webp" alt="Pantalla de inicio" loading="lazy" width="540" height="960"><figcaption>Inicio</figcaption></figure>
+    <figure class="shot rv" style="--d:.1s"><img src="img/cal.webp" alt="Calendario" loading="lazy" width="540" height="960"><figcaption>Calendario</figcaption></figure>
+    <figure class="shot rv" style="--d:.2s"><img src="img/comp.webp" alt="Cuotas y fijos" loading="lazy" width="540" height="960"><figcaption>Cuotas y fijos</figcaption></figure>
+    <figure class="shot rv" style="--d:.3s"><img src="img/stats.webp" alt="Gráficos" loading="lazy" width="540" height="960"><figcaption>Gráficos</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="temas" style="padding-top:0"><div class="wrap temas">
+  <div class="rv">
+    <span class="kick">Temas</span>
+    <h2>Ponele los colores de tu corazón</h2>
+    <p class="sub">Cambiá la pinta de la app con un toque. Hay para el bostero, para el de la Selección y para el que no quiere saber nada con nadie. Tocalos y mirá.</p>
+    <div class="sw" id="sw" role="group" aria-label="Elegí un tema">
+      <button type="button" class="on" data-bg="#120e24" data-h="linear-gradient(135deg,#7c3aed,#db2777)" data-t="#fff" data-c="#ece9f7" data-j="La de siempre. Elegante, violeta, sin drama."><i style="background:linear-gradient(135deg,#7c3aed,#db2777)"></i>Nebulosa</button>
+      <button type="button" data-bg="#06122b" data-h="linear-gradient(180deg,#0b3d91 38%,#f5c518 38% 62%,#0b3d91 62%)" data-t="#fff" data-c="#f5c518" data-j="Para que hasta el saldo salga dando la vuelta olímpica. 💙💛"><i style="background:linear-gradient(180deg,#0b3d91 38%,#f5c518 38% 62%,#0b3d91 62%)"></i>Azul y oro<small>Pro</small></button>
+      <button type="button" data-bg="#0d1b2a" data-h="linear-gradient(180deg,#75aadb 33%,#fff 33% 67%,#75aadb 67%)" data-t="#0d1b2a" data-c="#9cc5ec" data-j="Tres estrellas en la camiseta y ahorro en el bolsillo. 🇦🇷"><i style="background:linear-gradient(180deg,#75aadb 33%,#fff 33% 67%,#75aadb 67%)"></i>Albiceleste<small>Pro</small></button>
+      <button type="button" data-bg="#140a24" data-h="linear-gradient(135deg,#a855f7,#e879f9)" data-t="#fff" data-c="#f0abfc" data-j="Para gastar como en un boliche de los 2000. Bueno, no tanto."><i style="background:linear-gradient(135deg,#a855f7,#e879f9)"></i>Neón<small>Pro</small></button>
+      <button type="button" data-bg="#1c1c20" data-h="linear-gradient(135deg,#ededed,#3a3a3f)" data-t="#111" data-c="#d4d4d8" data-j="Sin colores, sin fútbol, sin opiniones."><i style="background:linear-gradient(135deg,#ededed,#3a3a3f)"></i>Minimal<small>Pro</small></button>
+      <button type="button" data-bg="#000" data-h="linear-gradient(135deg,#27272a,#000)" data-t="#fff" data-c="#a1a1aa" data-j="Para mirar los gastos a las 3 de la mañana."><i style="background:#000"></i>Noche</button>
+    </div>
+  </div>
+  <div class="tprev rv" id="tprev" style="--d:.15s" aria-live="polite">
+    <div class="hd"><small>Saldo de diciembre</small><b>$ 184.500</b></div>
+    <div class="rw"><span>🧉 Yerba</span><span>-$ 6.200</span></div>
+    <div class="rw"><span>⚽ Entrada a la cancha</span><span>-$ 35.000</span></div>
+    <p class="chiste" id="chiste">La de siempre. Elegante, violeta, sin drama.</p>
+  </div>
+</div></section>
+
+<section id="negocio"><div class="wrap split">
+  <div class="rv">
+    <span class="kick">Para tu negocio</span>
+    <h2>La caja del kiosco, aparte de la tuya</h2>
+    <p class="sub">Separá la plata de la casa y la del negocio, y cerrá el día con un mensaje.</p>
+    <ul class="list">
+      <li><span class="em">🗂️</span><span><b>Cuentas separadas.</b> Personal, Negocio, Casa: no se mezclan. Gratis tenés una cuenta extra.</span></li>
+      <li><span class="em">🧾</span><span><b>Cierre de caja.</b> Lo que entró y salió hoy, por medio de pago, listo para mandar por WhatsApp.</span></li>
+      <li><span class="em">📑</span><span><b>Excel y PDF.</b> Movimientos, cuotas y resumen del mes para el contador. En Android, gratis mirando un video corto; en la web, exportación disponible.</span></li>
+    </ul>
+  </div>
+  <div class="wa rv" style="--d:.15s" aria-label="Ejemplo de cierre de caja enviado por WhatsApp">
+    <div class="wa-h"><i></i><span>Socio<small>en línea</small></span></div>
+    <div class="bub"><span id="typed"></span><span class="cur"></span><small>21:04 ✓✓</small></div>
+  </div>
+</div></section>
+
+<section id="pro"><div class="wrap">
+  <div class="c rv"><span class="kick">Planes Android</span><h2>Gratis de verdad. Pro si querés más.</h2><p class="sub">En Android, Pro saca los anuncios y destraba extras. La web permite exportar sin video y todavía no vincula las suscripciones de Play.</p></div>
+  <div class="plans">
+    <div class="plan rv">
+      <h3>Gratis</h3><div class="p">$ 0</div><small style="color:var(--mut)">En Android, con un anuncio chico arriba</small>
+      <ul>
+        <li>Movimientos, cuotas, calendario y gráficos</li>
+        <li>Préstamos, fiados y presupuestos</li>
+        <li>1 cuenta extra (ej. Negocio) y 1 meta</li>
+        <li>Cierre de caja (video opcional en Android)</li>
+        <li>Excel y PDF (sin video en la web)</li>
+        <li>Copia en Google Drive y PIN</li>
+      </ul>
+    </div>
+    <div class="plan pro rv" style="--d:.1s">
+      <span class="tag">Más completo</span>
+      <h3>Pro</h3><div class="p">Muy pronto <small>· precio al lanzar</small></div><small style="color:var(--mut)">Todo lo de Gratis, más:</small>
+      <ul>
+        <li>Sin anuncios</li>
+        <li>Cuentas y metas ilimitadas</li>
+        <li>Cierre de caja por WhatsApp sin anuncio</li>
+        <li>Excel y PDF sin video</li>
+        <li>Dólar blue automático</li>
+        <li>Temas de colores extra</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section id="privacidad"><div class="wrap">
+  <div class="c rv"><span class="kick">Privacidad</span><h2>Tu plata es tuya, tus datos también</h2><p class="sub">No tenemos servidores propios. Así de simple.</p></div>
+  <div class="priv">
+    <div class="rv"><span>📱</span><b>En tu dispositivo</b><p>Tus movimientos se guardan en tu dispositivo o navegador. Drive es opcional.</p></div>
+    <div class="rv" style="--d:.08s"><span>🔑</span><b>Sin claves del banco</b><p>Los textos que pegás se procesan en tu dispositivo; no hacen falta tus credenciales bancarias.</p></div>
+    <div class="rv" style="--d:.16s"><span>🗄️</span><b>Drive privado</b><p>La copia usa <code>drive.appdata</code>: una carpeta oculta que solo esta app ve.</p></div>
+    <div class="rv" style="--d:.24s"><span>🔒</span><b>Bloqueo con PIN</b><p>Bloqueá la app para que nadie vea tus números.</p></div>
+  </div>
+  <p class="c" style="margin-top:28px"><a href="privacidad.html">Leé la política de privacidad completa →</a></p>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <div class="c rv"><span class="kick">Preguntas</span><h2>Preguntas frecuentes</h2></div>
+  <div class="faq rv">
+    <details><summary>¿Es gratis?</summary><p>Sí. Tiene un anuncio chico arriba para mantenerla, y nunca te tapa lo que estás cargando. No hay anuncios que salten de golpe. Pro (muy pronto) lo saca.</p></details>
+    <details><summary>¿Necesito crear una cuenta?</summary><p>Podés empezar sin cuenta. Conectá Google cuando quieras sincronizar Android y web. En una computadora compartida, cerrá sesión antes de irte.</p></details>
+    <details><summary>¿Se conecta con mi banco o Mercado Pago?</summary><p>No entra a tus cuentas ni te pide claves. Si querés, pegás o compartís el aviso o el mail del pago y la app te arma el movimiento.</p></details>
+    <details><summary>¿Sirve para mi negocio?</summary><p>Sí: llevás el negocio en una cuenta aparte y mandás el cierre de caja del día por WhatsApp.</p></details>
+    <details><summary>¿Qué pasa si cambio o pierdo el celu?</summary><p>Si activaste la copia en tu Google Drive, la recuperás desde ahí. Si no, los datos quedan solo en el teléfono viejo.</p></details>
+    <details><summary>¿Funciona sin internet?</summary><p>Podés cargar y consultar tus datos sin conexión después de abrir la aplicación web por primera vez. Google Drive y los precios actualizados necesitan internet. Los avisos automáticos de vencimiento y la lectura de notificaciones funcionan en Android.</p></details>
+  </div>
+</div></section>
+
+<section id="bajar" style="padding-top:0"><div class="wrap">
+  <div class="final rv">
+    <h2>Empezá hoy a ver en qué<br>se te va la guita</h2>
+    <p class="sub" style="margin-inline:auto">Gratis, en pesos y sin crear cuenta.</p>
+    <div class="btns">
+      <a class="btn sec" href="https://play.google.com/store/apps/details?id=ar.misfinanzas.app"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2 13.3 12l-9.7 9.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1Zm10.8 10.9 2.4 2.4-11 6.3 8.6-8.7Zm3.7-3.7 2.8 1.6c.8.5.8 1.6 0 2l-2.8 1.6-2.6-2.6 2.6-2.6ZM5.8 2.2l11 6.3-2.4 2.4-8.6-8.7Z"/></svg><span><small>Bajala en</small>Google Play</span></a>
+    </div>
+      <p class="nota-play" style="font-size:.85rem;color:var(--mut);margin:10px 0 0">Está en prueba cerrada en Google Play hasta fin de diciembre. Si el enlace no te abre, todavía no salió para todos.</p>
+  </div>
+</div></section>
+</main>
+
+<section class="web-section wrap" id="web"><div><span class="chip">TAMBIÉN EN TU COMPUTADORA</span><h2>Tu plata sigue con vos.<br>En una pantalla más grande.</h2><p>Cargá movimientos, revisá tus cuotas y mirá tus gráficos desde el navegador. Con Google Drive, llevá tus cuentas entre Android y la web.</p><a class="btn pri" data-app-link href="app/">Entrar a Tauro Finanzas ↗</a></div><div class="web-points"><p><b>01 · Todas tus cuentas</b><span>Pesos, dólares, metas e inversiones.</span></p><p><b>02 · Tu Drive, tu copia</b><span>Conexión opcional con tu cuenta Google.</span></p><p><b>03 · Exportá cuando quieras</b><span>Movimientos en Excel, resumen en PDF y copia completa.</span></p></div></section>
+<section class="wrap guide-promo"><span class="chip">IDEAS PARA ORGANIZARTE</span><h2>Una herramienta sirve más<br>cuando sabés cómo usarla.</h2><div class="guide-grid"><a href="guias/cuentas.html"><small>CUENTAS</small><h3>Separá la casa del negocio</h3><p>Una forma de registrar lo que entra, lo que sale y las transferencias.</p></a><a href="guias/cuotas.html"><small>CUOTAS</small><h3>Lo pendiente y lo pagado</h3><p>Armá tu calendario sin contar dos veces el mismo gasto.</p></a><a href="guias/copias.html"><small>TUS DATOS</small><h3>Cambiá de dispositivo con una copia</h3><p>Qué revisar antes de pasar de Android al navegador.</p></a></div></section>
+<aside class="public-ad wrap" data-ad-slot="home" aria-label="Publicidad" hidden></aside>
+<section class="sponsor-card wrap"><div><span class="chip">PATROCINIOS</span><h2>Tu marca puede acompañar<br>a quienes se organizan.</h2><p>Espacios identificados para marcas y servicios afines a la comunidad de Tauro Finanzas.</p></div><a class="btn sec" href="publicidad.html">Conocer los espacios ↗</a></section>
+<footer><div class="wrap">
+  <span>Contacto: <a href="mailto:taurofinanzas.app@gmail.com">taurofinanzas.app@gmail.com</a></span>
+  <span><a href="guias/">Guías</a> · <a href="publicidad.html">Publicidad y patrocinios</a> · <a href="privacidad.html">Privacidad</a> · <button type="button" data-ad-preferences>Privacidad de anuncios</button> · © Tauro Finanzas</span>
+</div></footer>
+
+<script>
+(function(){
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // aparición al scrollear
+  var io = new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.15});
+  document.querySelectorAll('.rv,.card').forEach(function(el){io.observe(el)});
+  // nav con fondo al bajar
+  var nav = document.getElementById('nav');
+  addEventListener('scroll',function(){nav.classList.toggle('s',scrollY>10)},{passive:true});
+  // brillo de las tarjetas que sigue al mouse
+  document.querySelectorAll('.card').forEach(function(c){c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.left+'px');c.style.setProperty('--y',e.clientY-r.top+'px')})});
+  // carrusel de capturas en el celu
+  var imgs = document.querySelectorAll('#screen img'), dots = document.getElementById('dots'), i = 0, t;
+  function show(n){imgs[i].classList.remove('on');dots.children[i].classList.remove('on');i=n;imgs[i].classList.add('on');dots.children[i].classList.add('on')}
+  imgs.forEach(function(im,n){var b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Ver '+im.alt);if(!n)b.className='on';b.onclick=function(){show(n);clearInterval(t)};dots.appendChild(b)});
+  if(!reduce) t = setInterval(function(){show((i+1)%imgs.length)},3200);
+  // celu que se inclina con el mouse
+  var stage = document.getElementById('stage'), ph = document.getElementById('phone');
+  if(!reduce) stage.addEventListener('pointermove',function(e){var r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;ph.style.transform='rotateY('+(x*24-6)+'deg) rotateX('+(-y*16+4)+'deg)'});
+  stage.addEventListener('pointerleave',function(){ph.style.transform=''});
+  // muestra de temas
+  var tp = document.getElementById('tprev'), ch = document.getElementById('chiste');
+  document.querySelectorAll('#sw button').forEach(function(b){b.onclick=function(){
+    document.querySelector('#sw .on').classList.remove('on');b.classList.add('on');
+    tp.style.setProperty('--tb',b.dataset.bg);tp.style.setProperty('--th',b.dataset.h);tp.style.setProperty('--tt',b.dataset.t);tp.style.setProperty('--tc',b.dataset.c);ch.textContent=b.dataset.j}});
+  // cierre de caja que se escribe solo cuando aparece
+  var msg = 'Cierre de caja 10/12\nEfectivo: +$ 84.300 / -$ 12.000\nMercado Pago: +$ 126.500\nTransferencia: +$ 41.000 / -$ 30.000\nTotal del día: +$ 209.800', out = document.getElementById('typed');
+  var tio = new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;tio.disconnect();if(reduce){out.textContent=msg;return}var k=0;(function step(){out.textContent=msg.slice(0,++k);if(k<msg.length)setTimeout(step,msg[k-1]=='\n'?260:28)})()},{threshold:.5});
+  tio.observe(out);
+})();
+</script>
+</body>
+</html>

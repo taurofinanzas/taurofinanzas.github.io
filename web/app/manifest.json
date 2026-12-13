@@ -1,0 +1,16 @@
+{
+  "name": "Tauro Finanzas",
+  "short_name": "Finanzas",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "share_target": { "action": "./index.html", "method": "GET", "params": { "title": "title", "text": "text" } },
+  "background_color": "#0d0a1a",
+  "theme_color": "#0d0a1a",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

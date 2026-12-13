@@ -1,0 +1,8 @@
+{
+  "name": "tauro-finanzas-web",
+  "version": "1.9.4-web.1",
+  "private": true,
+  "description": "Sitio público y aplicación web de Tauro Finanzas",
+  "scripts": { "start": "node preview.cjs", "test": "node --test", "build": "node build.cjs" },
+  "engines": { "node": ">=22" }
+}
