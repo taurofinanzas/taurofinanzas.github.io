@@ -579,47 +579,61 @@ function vMetas() {
   return `<div class="top"><b style="font-size:18px">Metas de ahorro</b>${bookSel()}</div>${rows || '<div class="empty">Ponete una meta (vacaciones, la moto, el aguinaldo…) y anotá lo que vas guardando.</div>'}<div class="acts"><button class="btn" data-a="ngoal">+ Meta</button></div>${pro() ? '' : '<small class="mut">Gratis: 1 meta. Con Pro, todas las que quieras.</small>'}`;
 }
 
-// Inversiones: precios gratis de data912 (acciones y CEDEARs) y CoinGecko (cripto), todo en pesos; se guardan para verlos sin internet.
-const PX = () => JSON.parse(localStorage.getItem('fin_px') || '{}'), pxKey = a => a.kind === 'cri' ? 'cri:' + a.coin : a.kind + ':' + a.sym;
-const precio = a => PX()[pxKey(a)] || a.px || 0; // si no hay precio automático, el que cargó a mano
-const cant = s => +(String(s).includes(',') ? String(s).replace(/\./g, '').replace(',', '.') : s) || 0; // "0,5" o "0.005"
+// Seguimiento de cartera. Costos y valoración se mantienen en ARS para conservar las copias v2.
+const cant = s => Number(String(s).trim().includes(',') ? String(s).trim().replace(/\./g,'').replace(',','.') : String(s).trim());
 let pxBusy = false;
-async function traerPrecios(avisar) {
-  if (pxBusy || !S.inv.length) return; pxBusy = true;
-  const px = PX(), get = u => fetch(u).then(r => r.ok ? r.json() : Promise.reject()), jobs = [];
-  for (const [k, u] of [['acc', 'arg_stocks'], ['ced', 'arg_cedears']]) {
-    const syms = new Set(S.inv.filter(a => a.kind === k).map(a => a.sym));
-    if (syms.size) jobs.push(get('https://data912.com/live/' + u).then(l => l.forEach(x => { if (syms.has(x.symbol) && +x.c > 0) px[k + ':' + x.symbol] = +x.c; })));
-  }
-  const coins = [...new Set(S.inv.filter(a => a.kind === 'cri' && a.coin).map(a => a.coin))].join(',');
-  if (coins) jobs.push(get('https://api.coingecko.com/api/v3/simple/price?vs_currencies=ars&ids=' + encodeURIComponent(coins)).then(o => Object.entries(o).forEach(([id, v]) => { if (v.ars > 0) px['cri:' + id] = v.ars; })));
-  const r = await Promise.allSettled(jobs);
-  px.t = Date.now(); localStorage.setItem('fin_px', JSON.stringify(px)); pxBusy = false;
-  if (avisar) toast(r.some(x => x.status === 'rejected') ? 'Algunos precios no llegaron: quedan los últimos.' : 'Precios actualizados.');
-  render();
+async function traerPrecios(avisar = false) {
+  if (pxBusy) return; pxBusy = true; let refreshUI = false;
+  try {
+    const result = await TauroQuotes.refresh(S.inv, avisar);
+    refreshUI = !result.skipped;
+    if (avisar) toast(!result.requested ? 'Identificá una cripto para consultar su precio. Acciones y CEDEARs usan precio manual.' : result.failed || result.updated < result.requested ? 'No llegaron todas las cotizaciones. Revisá la fuente y la fecha de cada precio.' : !result.stored ? 'Precios recibidos; no se pudieron guardar para usarlos sin conexión.' : 'Cotizaciones recibidas. La fecha de la fuente figura en cada activo.');
+  } catch { if (avisar) toast('No se pudo consultar la fuente. Se conservan los precios anteriores.'); }
+  finally { pxBusy = false; if (refreshUI) render(); }
 }
-const fInv = (a = {}) => form(a.id ? 'Editar activo' : 'Nuevo activo', [
-  { n: 'kind', l: 'Tipo', opts: [['acc', 'Acción argentina'], ['ced', 'CEDEAR'], ['cri', 'Cripto']] },
-  { n: 'sym', l: 'Ticker (GGAL, AAPL, BTC…)', req: 1 },
-  { n: 'qty', l: 'Cantidad que tenés', req: 1 },
-  { n: 'cost', l: 'Cuánto pagaste en total ($)', m: 1 },
-  { n: 'px', l: 'Precio por unidad a mano (por si no lo trae solo)', m: 1 },
-], a, d => {
-  const sym = d.sym.trim().toUpperCase().replace(/[^A-Z0-9.]/g, '');
-  const o = { id: a.id || uid(), kind: d.kind, sym, qty: cant(d.qty), cost: +d.cost || 0, px: +d.px || 0, coin: d.kind === 'cri' && a.kind === 'cri' && sym === a.sym ? a.coin : '' };
-  upsert(S.inv, o);
-  if (o.kind !== 'cri' || o.coin) return void traerPrecios();
-  fetch('https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(sym)).then(r => r.json()).then(j => { // BTC -> bitcoin
-    const c = (j.coins || []).find(c => c.symbol.toUpperCase() === sym); if (c) { o.coin = c.id; save(); } else toast('No encontré esa cripto: cargale el precio a mano.');
-    traerPrecios();
-  }).catch(() => toast('Sin internet: el precio se trae después.'));
-});
+const invOwner = () => window.TauroSync?.identity?.() || 'local';
+function fInv(a = {}) {
+  const owner = invOwner();
+  form(a.id ? 'Editar activo' : 'Nuevo activo', [
+    { n:'kind', l:'Tipo', opts:[['acc','Acción argentina'],['ced','CEDEAR'],['cri','Cripto']] },
+    { n:'sym', l:'Ticker o nombre de la cripto (GGAL, AAPL, BTC, Bitcoin…)', req:1 },
+    { n:'qty', l:'Cantidad que tenés (ej. 0,005)', req:1 },
+    { n:'cost', l:'Cuánto pagaste en total (ARS)', m:1 },
+    { n:'px', l:'Precio manual por unidad (ARS; respaldo si falta cotización)', m:1 },
+  ], a, d => {
+    const query=String(d.sym || '').trim(),qty=cant(d.qty),cost=+d.cost||0,px=+d.px||0;
+    if (!query || !Number.isFinite(qty) || qty<=0 || !Number.isFinite(cost) || cost<0 || !Number.isFinite(px) || px<0) return toast('Revisá cantidad, costo y precio. La cantidad debe ser mayor que cero.');
+    const current = () => owner===invOwner() && (!a.id || S.inv.some(x=>x.id===a.id));
+    const commit = coin => {
+      if (!current()) return toast('La cuenta o el activo cambió. Volvé a abrir el formulario.');
+      const sym=coin?.symbol || query.toUpperCase().replace(/[^A-Z0-9._-]/g,'');
+      if (!sym) return toast('Ingresá un ticker válido.');
+      upsert(S.inv,{...a,id:a.id||uid(),kind:d.kind,sym,qty,cost,px,
+        pxAt:px ? (px===a.px ? a.pxAt||null : Date.now()) : null,
+        coinloreId:d.kind==='cri' ? coin?.id||'' : '',name:d.kind==='cri' ? coin?.name||'' : ''});
+      save(); render(); if (coin) traerPrecios();
+    };
+    if (d.kind!=='cri') return commit(null);
+    if (a.kind==='cri' && a.coinloreId && query.toUpperCase()===a.sym) return commit({id:a.coinloreId,symbol:a.sym,name:a.name||a.sym});
+    toast('Buscando la cripto en CoinLore…');
+    TauroQuotes.search(query).then(items => {
+      if (!current()) return;
+      const choices=items.map(c=>[c.id,c.name+' ('+c.symbol+')']);
+      choices.push(['manual','Usar solo el precio manual, sin consulta automática']);
+      setTimeout(()=>{ if (current()) form('Elegí la criptomoneda', [{n:'asset',l:'Confirmá el activo; un ticker puede corresponder a más de una moneda',opts:choices}], {asset:choices[0][0]}, selected=>commit(items.find(c=>c.id===selected.asset)||null)); },0);
+    }).catch(()=>{ if (current()) { commit(null); toast('No se pudo buscar la cripto. Se guardó con precio manual; podés identificarla al editar.'); } });
+  });
+}
 function vInv() {
-  const px = PX(), TIPO = { acc: 'Acción', ced: 'CEDEAR', cri: 'Cripto' };
-  if (S.inv.length && !(Date.now() - (px.t || 0) < 10 * 6e4)) setTimeout(traerPrecios, 0); // refresca cada 10 min al entrar
-  const val = a => a.qty * precio(a), tot = S.inv.reduce((s, a) => s + val(a), 0), cost = S.inv.reduce((s, a) => s + (a.cost || 0), 0), vc = S.inv.reduce((s, a) => s + (a.cost ? val(a) : 0), 0), pct = (v, c) => c ? ` (${v >= c ? '+' : ''}${((v / c - 1) * 100).toFixed(1).replace('.', ',')}%)` : '';
-  const rows = S.inv.map((a, i) => { const v = val(a), g = v - a.cost; return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px"><b style="flex:1">${esc(a.sym)} <small class="mut">${TIPO[a.kind]} · ${String(a.qty).replace('.', ',')}</small></b><b class="num">${precio(a) ? fmtP(v) : '—'}</b></div><div class="acts"><small class="mut" style="flex:1;align-self:center">${!precio(a) ? 'Sin precio: cargalo a mano' : a.cost ? `<span class="${g >= 0 ? 'in' : 'out'}">${g >= 0 ? '+' : ''}${fmtP(g)}${pct(v, a.cost)}</span>` : fmtP(precio(a)) + ' c/u'}</small><button class="ib" data-a="einv" data-id="${a.id}" aria-label="Editar">✎</button><button class="ib" data-a="dinv" data-id="${a.id}" aria-label="Borrar">✕</button></div></div>`; }).join('');
-  return `<div class="top"><b style="font-size:18px">Inversiones</b></div>${S.inv.length ? `<div class="card"><small>Valor hoy</small><div class="v">${fmtP(tot)}</div>${cost ? `<small class="${vc >= cost ? 'in' : 'out'}">${vc >= cost ? 'Ganancia' : 'Pérdida'}: ${fmtP(Math.abs(vc - cost))}${pct(vc, cost)}</small>` : ''}</div>` : ''}${rows || '<div class="empty">Anotá tus acciones, CEDEARs o cripto y mirá cuánto valen hoy.</div>'}<div class="acts"><button class="btn" data-a="ninv">+ Activo</button>${S.inv.length ? '<button class="btn g" data-a="pxup">Actualizar precios</button>' : ''}</div><small class="mut">Precios informativos con demora (data912 y CoinGecko). No es recomendación de inversión.${pro() ? '' : ' Gratis: 3 activos. Con Pro, sin límite.'}</small>`;
+  const types={acc:'Acción',ced:'CEDEAR',cri:'Cripto'},summary=TauroQuotes.summary(S.inv),stamp=t=>new Date(t).toLocaleString('es-AR');
+  if (S.inv.some(a=>a.kind==='cri'&&a.coinloreId) && !pxBusy) setTimeout(()=>traerPrecios(),0);
+  const rows=S.inv.map((a,i)=>{
+    const q=TauroQuotes.quote(a),raw=q.value===null?null:a.qty*q.value,value=Number.isFinite(raw)?raw:null,gain=value!==null&&a.cost>0?value-a.cost:null;
+    const source=q.source==='CoinLore' ? `<a href="https://www.coinlore.com/cryptocurrency-data-api" target="_blank" rel="noopener noreferrer">CoinLore</a> · ${q.stale?'Cotización guardada':'Cotización de referencia'} del ${esc(stamp(q.sourceAt))}${q.usd!==null?' · USD '+esc(q.usd.toLocaleString('es-AR',{maximumFractionDigits:8}))+' por unidad':''}` : q.source==='manual' ? 'Precio ingresado por vos'+(q.sourceAt?' el '+esc(stamp(q.sourceAt)):' · fecha no registrada') : 'Sin precio disponible';
+    const identify=a.kind==='cri'&&!a.coinloreId?'<br>Para consultar una cotización, editá e identificá la cripto.':'';
+    return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px"><b style="flex:1">${esc(a.name||a.sym)}${a.name?' · '+esc(a.sym):''}<br><small class="mut">${types[a.kind]||'Activo'} · ${esc(String(a.qty).replace('.',','))}</small></b><b class="num">${value===null?'—':fmtP(value)+' ARS'}</b></div><small class="mut">${source}${identify}</small><div class="acts"><small class="mut" style="flex:1">${gain===null?(q.value===null?'Cargá un precio manual o identificá la cripto':fmtP(q.value)+' ARS por unidad'):`<span class="${gain>=0?'in':'out'}">Variación estimada: ${gain>=0?'+':''}${fmtP(gain)} ARS (${(gain/a.cost*100).toFixed(1).replace('.',',')}%)</span>`}</small><button class="ib" data-a="einv" data-id="${esc(a.id)}" aria-label="Editar">✎</button><button class="ib" data-a="dinv" data-id="${esc(a.id)}" aria-label="Borrar">✕</button></div></div>`;
+  }).join('');
+  return `<div class="top"><b style="font-size:18px">Inversiones</b></div>${S.inv.length?`<div class="card"><small>Valor estimado con los precios disponibles · ARS</small><div class="v">${fmtP(summary.value)}</div>${summary.missing?`<small>${summary.missing} activo(s) sin precio: no se suman al valor ni a la variación.</small>`:''}${summary.gain!==null?`<small class="${summary.gain>=0?'in':'out'}">Variación de activos con precio y costo: ${fmtP(summary.gain)} ARS</small>`:''}</div>`:''}${rows||'<div class="empty">Registrá acciones, CEDEARs y cripto. Costos y valoración en pesos argentinos.</div>'}<div class="acts"><button class="btn" data-a="ninv">+ Activo</button>${S.inv.some(a=>a.kind==='cri'&&a.coinloreId)?'<button class="btn g" data-a="pxup">Actualizar cripto</button>':''}</div><small class="mut">Cripto: datos proporcionados por <a href="https://www.coinlore.com/" target="_blank" rel="noopener noreferrer">CoinLore</a>, con conversión de referencia a ARS. Acciones y CEDEARs: precio manual. Los precios pueden tener demora y distintas fechas; no son precios de ejecución ni una recomendación de inversión.${pro()?'':' Gratis: 3 activos. Con Pro, sin límite.'}</small>`;
 }
 
 // Cierre de caja del día: lo que entró y salió hoy, por medio de pago. Gratis: mandarlo por WhatsApp pide ver un anuncio.
