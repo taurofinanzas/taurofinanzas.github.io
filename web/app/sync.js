@@ -16,19 +16,7 @@ const loadGis = () => gisPromise ||= new Promise((ok, no) => {
   const script = document.createElement('script'); script.src = 'https://accounts.google.com/gsi/client'; script.async = true;
   script.onload = ok; script.onerror = () => { gisPromise = null; no(new Error('No se pudo conectar con Google. Probá de nuevo con internet.')); }; document.head.appendChild(script);
 });
-function validateState(data) {
-  if (!data || data.v !== 2) throw new Error('La copia tiene un formato que esta versión no puede abrir.');
-  for (const key of ['tx','cards','fijos','loans','entities','cats']) if (!Array.isArray(data[key])) throw new Error('La copia está incompleta: ' + key);
-  for (const key of ['goals','books','recs','inv','del']) if (data[key] != null && !Array.isArray(data[key])) throw new Error('Colección inválida: ' + key);
-  for (const key of ['tx','fijos']) for (const r of data[key]) {
-    if (!r || !Number.isFinite(r.amount) || r.amount < 0) throw new Error('Hay montos inválidos en la copia.');
-    if (key === 'fijos' && (!/^\d{4}-(0[1-9]|1[0-2])$/.test(r.start) || !(r.day >= 1 && r.day <= 31))) throw new Error('Hay fechas de fijos inválidas.');
-  }
-  for (const r of data.cards) if (!r || !Number.isInteger(r.n) || r.n < 1 || r.n > 1200 || !Number.isFinite(r.total) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(r.first)) throw new Error('Hay cuotas inválidas.');
-  for (const r of data.loans) if (!r || !Number.isFinite(r.amount) || !Array.isArray(r.pays) || r.pays.some(p => !p || !Number.isFinite(p.amount) || p.amount < 0)) throw new Error('Hay pagos inválidos.');
-  for (const r of data.inv || []) if (!r || !['acc','ced','cri'].includes(r.kind) || !Number.isFinite(r.qty) || r.qty < 0 || !Number.isFinite(r.cost || 0) || !Number.isFinite(r.px || 0)) throw new Error('Hay inversiones inválidas en la copia.');
-  return data;
-}
+function validateState(data) { return window.TauroGuard.validate(data); }
 async function authorize() {
   await loadGis();
   return new Promise((ok, no) => {

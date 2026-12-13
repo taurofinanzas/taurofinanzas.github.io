@@ -46,7 +46,7 @@ function build(env = process.env) {
   fs.writeFileSync(path.join(dist, 'public', '_redirects'),
     `/app ${appOrigin}/ 302\n/app/* ${appOrigin}/:splat 302\n`);
   fs.writeFileSync(path.join(dist, 'public', '_headers'),
-    '/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n/config.js\n  Cache-Control: no-cache\n');
+    "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: DENY\n  Strict-Transport-Security: max-age=31536000\n  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests\n/config.js\n  Cache-Control: no-cache\n");
   const appDir = path.join(dist, 'app');
   const headerPath = path.join(appDir, '_headers');
   fs.appendFileSync(headerPath,

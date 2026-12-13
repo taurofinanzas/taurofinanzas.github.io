@@ -32,6 +32,7 @@ function norm(d) {
   return d;
 }
 function migrate(d) {
+  if (d) window.TauroGuard.validate(d);
   if (!d) return norm(fresh());
   if (d.v === 2) return norm(d);
   const S2 = fresh(), r = d.rate || 1;
@@ -69,7 +70,7 @@ const ent = id => S.entities.find(e => e.id === id);
 const cat = id => id === 'cuotas' ? { name: 'Cuotas', emoji: '💳', color: '#fbbf24' } : S.cats.find(c => c.id === id) || { name: 'Sin categoría', emoji: '•', color: '#6b6190' };
 const monthLabel = m => { const [y, mo] = m.split('-'); return new Date(y, mo - 1, 1).toLocaleDateString('es-AR', { month: 'long', year: 'numeric' }); };
 const monthShort = m => { const [y, mo] = m.split('-'); return new Date(y, mo - 1, 1).toLocaleDateString('es-AR', { month: 'short' }).replace('.', ''); };
-const fd = d => d.split('-').reverse().join('/'); // 2026-12-10 -> 10/12/2026, 2026-12 -> 12/2026
+const fd = d => window.TauroGuard.displayDate(d); // 2026-12-10 -> 10/12/2026, 2026-12 -> 12/2026
 const dayLabel = d => new Date(d + 'T00:00').toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' });
 const num = (n, cls = '') => `<b class="num ${cls}" data-n="${n}" style="--l:${fmt(n).length}">${fmt(n)}</b>`;
 
@@ -564,7 +565,7 @@ function vComp() {
     const q = L.cuotas(c), pk = L.paidKs(c, today), paid = pk.length, next = q.find(x => !pk.includes(x.k)), en = ent(c.entity), late = next && next.date < today;
     return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><b>${esc(c.desc)}</b><br><small>${en ? esc(en.name) + ' · ' : ''}${next ? `${late ? '<span class="out">atrasada</span> · ' : 'próx. '}${next.date.slice(8)}/${next.date.slice(5, 7)}/${next.date.slice(0, 4)}` : 'terminada ✓'}</small></div><div style="text-align:right"><b class="cuota num">${fmt(c.total / c.n)}</b><br><small>${paid}/${c.n} pagas</small></div></div><div class="prog"><i style="width:${paid / c.n * 100}%"></i></div><div class="acts"><small class="mut" style="flex:1;align-self:center">Resta ${fmt((c.n - paid) * c.total / c.n)}${c.contado ? `<br>Contado ${fmt(c.contado)} · ${L.recargo(c.contado, c.total, c.n).pct >= 1 ? `<span class="out">+${Math.round(L.recargo(c.contado, c.total, c.n).pct)}%</span>` : 'sin interés'}` : ''}</small>${next ? `<button class="btn" data-a="cpay" data-id="${c.id}">✓ Pagué la ${next.k}</button>` : ''}${paid ? `<button class="ib" data-a="cundo" data-id="${c.id}" aria-label="Deshacer último pago" title="Deshacer último pago">↶</button>` : ''}<button class="ib" data-a="ecard" data-id="${c.id}" aria-label="Editar">✎</button><button class="ib" data-a="dcard" data-id="${c.id}" aria-label="Borrar">✕</button></div></div>`;
   }).join('');
-  const fijos = v.fijos.map((f, i) => { const en = ent(f.entity), c = cat(f.cat); return `<div class="row fade" style="--i:${i}"><div class="ic" style="background:${c.color}33">${ico(c.emoji)}</div><div class="m"><b>${esc(f.desc)}</b><small>día ${f.day}${en ? ' · ' + esc(en.name) : ''} · desde ${fd(f.start)}</small></div><span class="amt ${f.type === 'in' ? 'in' : 'fijo'}">${f.type === 'in' ? '+' : ''}${fmt(f.amount)}</span><button class="ib" data-a="efijo" data-id="${f.id}" aria-label="Editar">✎</button><button class="ib" data-a="dfijo" data-id="${f.id}" aria-label="Borrar">✕</button></div>`; }).join('');
+  const fijos = v.fijos.map((f, i) => { const en = ent(f.entity), c = cat(f.cat); return `<div class="row fade" style="--i:${i}"><div class="ic" style="background:${c.color}33">${ico(c.emoji)}</div><div class="m"><b>${esc(f.desc)}</b><small>día ${f.day}${en ? ' · ' + esc(en.name) : ''} · desde ${esc(fd(f.start))}</small></div><span class="amt ${f.type === 'in' ? 'in' : 'fijo'}">${f.type === 'in' ? '+' : ''}${fmt(f.amount)}</span><button class="ib" data-a="efijo" data-id="${f.id}" aria-label="Editar">✎</button><button class="ib" data-a="dfijo" data-id="${f.id}" aria-label="Borrar">✕</button></div>`; }).join('');
   return topbar(false).replace('Ajustes', 'Cuotas y fijos') + `<div class="acts"><button class="btn g" data-a="capture" data-id="card">Leer captura de cuotas</button></div><h2>Compras en cuotas<button data-a="ncard">+ Cuota</button></h2>${cards || '<div class="empty">Sin compras en cuotas.</div>'}<h2>Fijos mensuales<button data-a="nfijo">+ Fijo</button></h2>${fijoTot ? `<div class="card"><small>Gastos fijos y suscripciones por mes</small><div class="v fijo">${num(fijoTot)}</div><small>Al año: ${fmt(fijoTot * 12)}</small></div>` : ''}${fijos || '<div class="empty">Alquiler, luz, gas, Netflix, sueldo, jubilación…</div>'}`;
 }
 
@@ -573,7 +574,7 @@ function vPrest() {
   const rows = v.loans.map((l, i) => {
     const bal = L.loanBalance(l), me = l.dir === 'me', pct = l.amount ? (l.amount - bal) / l.amount * 100 : 0;
     const wa = me && bal > 0 ? `<a class="btn g" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Hola ${l.person}, te recuerdo los ${fmt(bal)} que me debés. ¡Gracias!`)}">WhatsApp</a>` : '';
-    return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(l.person)}</b><br><small>${me ? 'Me debe' : 'Le debo'} · ${fd(l.date)}${l.note ? ' · ' + esc(l.note) : ''}</small></div><div style="text-align:right"><b class="num ${me ? 'in' : 'out'}">${fmt(bal)}</b><br><small>de ${fmt(l.amount)}</small></div></div><div class="prog"><i style="width:${pct}%"></i></div><div class="acts">${bal > 0 ? `<button class="btn" data-a="pay" data-id="${l.id}">+ Pago</button>` : '<small class="in" style="align-self:center">Saldado ✓</small>'}${wa}<span style="flex:1"></span><button class="ib" data-a="eloan" data-id="${l.id}" aria-label="Editar">✎</button><button class="ib" data-a="dloan" data-id="${l.id}" aria-label="Borrar">✕</button></div></div>`;
+    return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px;align-items:center"><div style="flex:1"><b>${esc(l.person)}</b><br><small>${me ? 'Me debe' : 'Le debo'} · ${esc(fd(l.date))}${l.note ? ' · ' + esc(l.note) : ''}</small></div><div style="text-align:right"><b class="num ${me ? 'in' : 'out'}">${fmt(bal)}</b><br><small>de ${fmt(l.amount)}</small></div></div><div class="prog"><i style="width:${pct}%"></i></div><div class="acts">${bal > 0 ? `<button class="btn" data-a="pay" data-id="${l.id}">+ Pago</button>` : '<small class="in" style="align-self:center">Saldado ✓</small>'}${wa}<span style="flex:1"></span><button class="ib" data-a="eloan" data-id="${l.id}" aria-label="Editar">✎</button><button class="ib" data-a="dloan" data-id="${l.id}" aria-label="Borrar">✕</button></div></div>`;
   }).join('');
   return `<div class="top"><b style="font-size:18px">Préstamos y fiados</b>${bookSel()}</div><div class="acts"><button class="btn g" data-a="capture" data-id="loan">Leer captura de préstamo</button></div><div class="grid3"><div class="card"><small>Me deben</small><div class="v in">${num(lt.owedToMe)}</div></div><div class="card"><small>Yo debo</small><div class="v out">${num(lt.iOwe)}</div></div></div>${rows || '<div class="empty">Sin préstamos ni fiados. Tocá + para anotar lo que te deben un cliente, un amigo o un familiar.</div>'}`;
 }
@@ -704,7 +705,7 @@ function vAjustes() {
   const masc = `<h2>Mascota</h2><div class="card">${mascGrid()}</div>`;
   const temas = `<h2>Apariencia</h2><div class="card"><div class="temas">${TEMAS.map(([id, n, c, pro]) => `<button data-a="tema" data-id="${id}" class="${id === cur ? 'on' : ''}"><i style="background:${c}"></i>${n}${pro && !temaComprado(id) ? ' 🔒' : ''}</button>`).join('')}</div><small style="display:block;margin-top:8px">Los temas con 🔒 son Pro: tocalos para probarlos.</small></div>`;
   const big = document.documentElement.classList.contains('big'), dol = localStorage.getItem('fin_dolar');
-  const seg = `<h2>Seguridad y lectura</h2><div class="card"><small>Bloqueá la app con un PIN de 4 dígitos y agrandá la letra si te cuesta leer.</small><div class="acts"><button class="btn" data-a="pin">${localStorage.getItem('fin_pin') ? 'Quitar PIN' : 'Poner PIN'}</button><button class="btn g" data-a="big">${big ? 'Letra normal' : 'Letra grande'}</button><button class="btn g" data-a="intro">Ver tutorial</button></div></div>
+  const seg = `<h2>Seguridad y lectura</h2><div class="card"><small>Bloqueá la app con un PIN de 4 dígitos y agrandá la letra si te cuesta leer.</small><div class="acts"><button class="btn" data-a="pin">${localStorage.getItem(window.TauroSync.pinKey?.() || ('fin_pin_' + window.TauroSync.identity())) ? 'Quitar PIN' : 'Poner PIN'}</button><button class="btn g" data-a="big">${big ? 'Letra normal' : 'Letra grande'}</button><button class="btn g" data-a="intro">Ver tutorial</button></div></div>
 <h2>Dólar</h2><div class="card"><small>${dol ? `Cotización guardada: ${fmtP(+dol)} por US$. Se usa al cargar gastos en dólares.` : 'Cargá la cotización para anotar gastos en dólares (en "Más datos" de cada movimiento).'}</small><div class="acts"><button class="btn g" data-a="dolar">Cargar a mano</button><button class="btn g" data-a="dolarapi">Traer dólar blue</button></div></div>`;
   const br = S.books.map(b => `<div class="row"><div class="ic" style="background:#8b5cf633">${ico('💼')}</div><div class="m"><b>${esc(b.name)}</b></div><button class="ib" data-a="dbook" data-id="${b.id}" aria-label="Borrar">✕</button></div>`).join('');
   const av = aviso(), avi = `<h2>Avisos y calendario</h2><div class="card"><small>En Android te aviso ${av.d ? `${av.d === 7 ? '1 semana' : av.d + (av.d > 1 ? ' días' : ' día')} antes` : 'el mismo día'}, a las ${av.h}:00, de cuotas, fijos, cobros y préstamos con fecha. Los recordatorios suenan a la hora que elegiste. También podés pasar todo a Google Calendar u otro calendario.</small><div class="acts"><button class="btn g" data-a="aviso">Cambiar día y hora</button>${window.Capacitor?.isNativePlatform?.() ? '<button class="btn g" data-a="exact">Que lleguen a horario exacto</button>' : ''}<button class="btn g" data-a="ics">Pasar vencimientos al calendario</button></div></div>`;
@@ -869,9 +870,14 @@ document.addEventListener('change', e => {
   if (e.target.dataset.a === 'book' && e.target.value === '+') { render(); A.nbook(); return; }
   if (e.target.dataset.a === 'book') { book = e.target.value; localStorage.setItem('fin_book', book); render(); }
   if (e.target.id === 'csv') {
+    if (!e.target.files?.[0]) return;
+    if (e.target.files[0].size > window.TauroGuard.MAX_BYTES) { e.target.value = ''; return toast('El archivo supera 32 MB. No se importó.'); }
+    const importOwner = window.TauroSync.identity(), importBook = book;
+    const sameImportOwner = () => importOwner === window.TauroSync.identity() && importBook === book;
     const r = new FileReader();
-    r.onload = () => {
+    r.onload = () => { if (!sameImportOwner()) return toast('Cambió la cuenta; se canceló la importación.');
       const rows = L.parseCsv(r.result), key = t => `${t.date}|${t.type === 'in' ? 1 : -1}${t.amount}|${t.note}`, seen = new Set(S.tx.map(key));
+      if (rows.some(x => !window.TauroGuard.isDate(x.date) || !Number.isFinite(x.amount))) return toast('El CSV contiene fechas o montos inválidos. No se importó.');
       let added = 0;
       for (const x of rows) { const t = { id: uid(), type: x.amount > 0 ? 'in' : 'out', amount: Math.abs(x.amount), date: x.date, cat: '', entity: '', note: x.note, book, updatedAt: Date.now() }; if (!seen.has(key(t))) { seen.add(key(t)); S.tx.push(t); added++; } }
       save(); render();
@@ -880,8 +886,12 @@ document.addEventListener('change', e => {
     r.readAsText(e.target.files[0]); e.target.value = '';
   }
   if (e.target.id === 'file') {
+    if (!e.target.files?.[0]) return;
+    if (e.target.files[0].size > window.TauroGuard.MAX_BYTES) { e.target.value = ''; return toast('El archivo supera 32 MB. No se importó.'); }
+    const importOwner = window.TauroSync.identity(), importBook = book;
+    const sameImportOwner = () => importOwner === window.TauroSync.identity() && importBook === book;
     const r = new FileReader();
-    r.onload = () => { let d; try { d = migrate(validateState(JSON.parse(r.result))); } catch { return toast('Archivo inválido'); } ask('Esto reemplaza todos tus datos por los del archivo. ¿Seguir?', 'Restaurar').then(y => { if (y) { window.tauroStorageError = false; S = d; save(); render(); toast('Copia restaurada ✓'); } }); };
+    r.onload = () => { if (!sameImportOwner()) return toast('Cambió la cuenta; se canceló la importación.'); let d; try { d = migrate(window.TauroGuard.parse(r.result)); } catch { return toast('Archivo inválido'); } ask('Esto reemplaza todos tus datos por los del archivo. ¿Seguir?', 'Restaurar').then(y => { if (y && sameImportOwner()) { window.tauroStorageError = false; S = d; save(); render(); toast('Copia restaurada ✓'); } }); };
     r.readAsText(e.target.files[0]); e.target.value = '';
   }
 });

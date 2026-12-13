@@ -8,11 +8,11 @@
 <link rel="icon" href="icon.svg">
 <title>Tauro Finanzas · Tu espacio</title>
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://openidconnect.googleapis.com https://accounts.google.com https://dolarapi.com https://data912.com https://api.coingecko.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://openidconnect.googleapis.com https://accounts.google.com https://dolarapi.com https://api.coinlore.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src https://accounts.google.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="robots" content="noindex,nofollow">
 <link rel="stylesheet" href="web.css">
 <script src="config.js"></script>
-<script>document.documentElement.dataset.t = localStorage.getItem('fin_tema') || ''; if (localStorage.getItem('fin_big')) document.documentElement.classList.add('big')</script>
+<script src="theme.js"></script>
 <style>
 :root{--bg:#0d0a1a;--bg2:#15102a;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--bd:rgba(255,255,255,.09);--tx:#f1ecff;--mut:#9d93c4;--ac:#8b5cf6;--ac2:#6366f1;--in:#34d399;--out:#fb7185;--cu:#fbbf24;--fi:#38bdf8;--r:18px;--btx:#fff;--nav:#1a1433dd;--sheet:#1a1433;--toast:#2a2150;--hero:linear-gradient(135deg,#7c3aed,#6366f1 60%,#4f46e5);--glow:radial-gradient(900px 500px at 50% -120px,#3b1d8f55,transparent),radial-gradient(600px 400px at 100% 100%,#6366f122,transparent);--b1:#7c3aed;--b2:#db2777;--bo:.45}
 /* temas: nebulosa es el default; los demás pisan variables */
@@ -232,7 +232,7 @@ dialog summary{margin-top:14px;color:var(--mut);font-size:13px;cursor:pointer}
 <dialog id="pick"></dialog>
 <dialog id="ask"><form method="dialog"><p></p><div class="acts"><button class="btn g" value="no">Cancelar</button><button class="btn red" value="ok">Borrar</button></div></form></dialog>
 <div id="toast" role="status"></div>
-<script src="capture-parser.js"></script><script src="capture.js"></script>
+<script src="state-guard.js"></script><script src="capture-parser.js"></script><script src="capture.js"></script>
 <script src="quotes.js"></script><script src="lib.js"></script>
 <script src="sync.js"></script>
 <script src="app.js"></script>

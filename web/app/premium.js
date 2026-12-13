@@ -85,7 +85,7 @@ const lockNow = () => { const h = localStorage.getItem(pinKey()); if (h && !docu
 }); };
 function setPin() {
   if (localStorage.getItem(pinKey())) { localStorage.removeItem(pinKey()); toast('PIN desactivado'); return render(); }
-  ask('El PIN no se puede recuperar: si lo olvidás tendrás que borrar los datos de la app. ¿Activarlo?', 'Activar').then(y => y && pinPad('Elegí un PIN de 4 dígitos', Object.assign(async v => { localStorage.setItem(pinKey(), await sha(v)); toast('PIN activado ✓'); render(); return true; }, { cancel: 1 })));
+  ask('El PIN bloquea este espacio local y no cifra tus datos. Conservá una copia para poder recuperarlos si lo olvidás. ¿Activarlo?', 'Activar').then(y => y && pinPad('Elegí un PIN de 4 dígitos', Object.assign(async v => { localStorage.setItem(pinKey(), await sha(v)); toast('PIN activado ✓'); render(); return true; }, { cancel: 1 })));
 }
 lockNow();
 document.addEventListener('visibilitychange', () => { if (document.hidden) lockNow(); });
