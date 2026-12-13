@@ -1,5 +1,5 @@
-const CACHE = 'tauro-web-2026-12-13-6';
-const FILES = ['./','index.html','app.js','quotes.js','lib.js','sync.js','premium.js','web.js','web.css','policy.css','privacidad.html','config.js','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','exceljs.min.js'];
+const CACHE = 'tauro-web-gh-security-2026-12-13';
+const FILES = ['./','index.html','app.js','state-guard.js','theme.js','quotes.js','lib.js','sync.js','premium.js','web.js','web.css','policy.css','privacidad.html','config.js','manifest.json','icon.svg','icon-192.png','icon-512.png','icon-maskable-512.png','exceljs.min.js'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('tauro-web-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', event => {
