@@ -1,6 +1,6 @@
 // Configuración pública. Aquí nunca van contraseñas ni secretos de OAuth.
 window.TAURO_CONFIG = Object.freeze({
-  workspaceUrl: '/app/',
+  workspaceUrl: 'https://tauro-finanzas-app.pages.dev/',
   ads: {
     enabled: false,
     client: 'ca-pub-7237143913002888',
@@ -8,4 +8,3 @@ window.TAURO_CONFIG = Object.freeze({
     certifiedCmpConfigured: false
   }
 });
-
