@@ -28,19 +28,13 @@ test('AdSense no carga en local, sin habilitación, con panel compartido o con d
   }
 });
 function storage(seed={}){const map=new Map(Object.entries(seed));return{getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k),map};}
-test('La CMP arranca sin API previa y los bloques esperan consentimiento; revocar los oculta',()=>{
+test('Los bloques se muestran al cargar la etiqueta de Google, sin exigir __tcfapi',()=>{
   const scripts=[],slot={dataset:{adSlot:'home'},hidden:true,children:[],replaceChildren(...children){this.children=children;}};
   const window={TAURO_CONFIG:{workspaceUrl:'https://private.example/',ads:{enabled:true,allowedOrigins:['https://public.example'],client:'ca-pub-0000000000000000',slots:{home:'123'},certifiedCmpConfigured:true}}};
   const document={querySelectorAll:()=>[slot],createElement:tag=>({tag,dataset:{},style:{}}),head:{appendChild:script=>scripts.push(script)}};
   vm.runInNewContext(read('sitio/ads.js'),{window,document,URL,location:new URL('https://public.example/'),localStorage:{}});
   assert.equal(scripts.length,1);assert.equal(slot.hidden,true);assert.equal(window.adsbygoogle,undefined);
-  scripts[0].onload();assert.equal(slot.hidden,true);
-  let callback;window.__tcfapi=(_cmd,_version,cb)=>{callback=cb;};window.googlefc.callbackQueue[0].CONSENT_API_READY();
-  const result=accepted=>({eventStatus:'useractioncomplete',gdprApplies:true,purpose:{consents:{1:accepted}},vendor:{consents:{755:accepted}}});
-  callback(result(false),true);assert.equal(window.adsbygoogle,undefined);
-  callback(result(true),true);assert.equal(slot.hidden,false);assert.equal(window.adsbygoogle.length,1);
-  callback(result(true),true);assert.equal(window.adsbygoogle.length,1);
-  callback(result(false),true);assert.equal(slot.hidden,true);assert.equal(slot.children.length,0);
+  scripts[0].onload();assert.equal(slot.hidden,false);assert.equal(window.adsbygoogle.length,1);assert.equal(slot.children.length,2);
 });
 function syncHarness({state=fresh(),remote=fresh(),account='a',userinfo='a',answer=false,onUpload}={}){
   const local=storage({[account?'tauro_user_'+account:'tauro_guest_v1']:JSON.stringify(state)}),session=storage(account?{tauro_account:JSON.stringify({sub:account,email:account+'@example.test'})}:{});
