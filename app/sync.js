@@ -8,6 +8,8 @@ try { activeAccount = JSON.parse(sessionStorage.getItem('tauro_account') || 'nul
 if (!activeAccount || !/^[\w.-]+$/.test(activeAccount.sub || '')) activeAccount = null;
 const accountKey = account => account ? 'tauro_user_' + account.sub : 'tauro_guest_v1';
 const hasRecords = state => ['tx','cards','fijos','loans','goals','books','recs','inv'].some(key => state[key]?.length);
+// Con bajas también hay datos: si no, al borrar el último registro la copia remota lo revive.
+const hasData = state => hasRecords(state) || state.del?.length > 0;
 const syncState = () => ({ account: activeAccount, syncing, pending: dirtyVersion > cleanVersion, lastSync, message: syncMessage, needsLogin: !token || Date.now() >= tokenExp });
 const syncStatus = message => { syncMessage = message; window.dispatchEvent(new CustomEvent('tauro:sync', { detail: syncState() })); };
 window.TauroSync = { key: () => accountKey(activeAccount), identity: () => activeAccount?.sub || 'guest', state: syncState };
@@ -75,11 +77,11 @@ async function runSync() {
   const sub = activeAccount.sub, version = dirtyVersion, copies = await listCopies(); let merged = S, adoptedRemote = false;
   for (const file of copies) {
     const remote = migrate(validateState(await (await api('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media')).json()));
-    if (!hasRecords(merged) && !adoptedRemote) { merged = remote; adoptedRemote = true; } else merged = migrate(L.merge(merged, remote));
+    if (!hasData(merged) && !adoptedRemote) { merged = remote; adoptedRemote = true; } else merged = migrate(L.merge(merged, remote));
   }
   if (activeAccount?.sub !== sub) throw new Error('La cuenta cambió durante la sincronización.');
   localStorage.setItem(KEY + '_anterior', JSON.stringify(S));
-  S = adoptedRemote && !hasRecords(S) ? merged : migrate(L.merge(S, merged)); localStorage.setItem(KEY, JSON.stringify(S)); render();
+  S = adoptedRemote && !hasData(S) ? merged : migrate(L.merge(S, merged)); localStorage.setItem(KEY, JSON.stringify(S)); render();
   const snapshot = JSON.stringify(S), id = copies[0]?.id, boundary = 'tauro_' + crypto.randomUUID().replaceAll('-', '');
   const meta = id ? {} : { name: FILE, parents: ['appDataFolder'] };
   const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${snapshot}\r\n--${boundary}--\r\n`;
