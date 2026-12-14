@@ -80,13 +80,16 @@ async function runSync() {
     if (!hasData(merged) && !adoptedRemote) { merged = remote; adoptedRemote = true; } else merged = migrate(L.merge(merged, remote));
   }
   if (activeAccount?.sub !== sub) throw new Error('La cuenta cambió durante la sincronización.');
-  localStorage.setItem(KEY + '_anterior', JSON.stringify(S));
-  S = adoptedRemote && !hasData(S) ? merged : migrate(L.merge(S, merged)); localStorage.setItem(KEY, JSON.stringify(S)); render();
+  // Memoria llena: la copia _anterior se descarta y lo combinado queda en memoria y en Drive.
+  try { localStorage.setItem(KEY + '_anterior', JSON.stringify(S)); } catch { localStorage.removeItem(KEY + '_anterior'); }
+  S = adoptedRemote && !hasData(S) ? merged : migrate(L.merge(S, merged));
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast('El equipo se quedó sin lugar: tus datos siguen a salvo en Drive.'); }
+  render();
   const snapshot = JSON.stringify(S), id = copies[0]?.id, boundary = 'tauro_' + crypto.randomUUID().replaceAll('-', '');
   const meta = id ? {} : { name: FILE, parents: ['appDataFolder'] };
   const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(meta)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${snapshot}\r\n--${boundary}--\r\n`;
   await api('https://www.googleapis.com/upload/drive/v3/files' + (id ? '/' + encodeURIComponent(id) : '') + '?uploadType=multipart', { method: id ? 'PATCH' : 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + boundary }, body });
-  cleanVersion = version; lastSync = Date.now(); localStorage.setItem(KEY + '_last', String(lastSync)); localStorage.setItem(KEY, JSON.stringify(S));
+  cleanVersion = version; lastSync = Date.now(); try { localStorage.setItem(KEY + '_last', String(lastSync)); localStorage.setItem(KEY, JSON.stringify(S)); } catch {}
 }
 async function syncNow(silent = false) {
   if (!activeAccount || !token || Date.now() >= tokenExp) { if (!silent) return connectGoogle(); syncStatus('Reconectá Google para sincronizar.'); return; }

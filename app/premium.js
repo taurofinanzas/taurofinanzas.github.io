@@ -76,15 +76,18 @@ function pinPad(title, onDone) {
   };
   draw(); document.body.appendChild(o);
 }
-let pinFails = 0, pinWait = 0;
-const lockNow = () => { const h = localStorage.getItem(pinKey()); if (h && !document.getElementById('lock')) pinPad('Ingresá tu PIN', async v => {
-  if (Date.now() < pinWait) { toast(`Muchos intentos. Esperá ${Math.ceil((pinWait - Date.now()) / 1000)} s.`); return false; }
-  if ((await sha(v)) === h) return !(pinFails = 0);
-  if (++pinFails % 5 === 0) pinWait = Date.now() + 30000 * pinFails / 5; // 5 errores: 30 s, 10: 60 s...
-  return false;
-}); };
+// Intentos fallidos guardados: cerrar y abrir la app no reinicia la espera.
+const pinOk = async (v, h) => {
+  const k = pinKey() + '_f', f = JSON.parse(localStorage.getItem(k) || '[0,0]');
+  if (Date.now() < f[1]) { toast(`Muchos intentos. Esperá ${Math.ceil((f[1] - Date.now()) / 1000)} s.`); return false; }
+  if ((await sha(v)) === h) { localStorage.removeItem(k); return true; }
+  if (++f[0] % 5 === 0) f[1] = Date.now() + 30000 * f[0] / 5; // 5 errores: 30 s, 10: 60 s...
+  localStorage.setItem(k, JSON.stringify(f)); return false;
+};
+const lockNow = () => { const h = localStorage.getItem(pinKey()); if (h && !document.getElementById('lock')) pinPad('Ingresá tu PIN', v => pinOk(v, h)); };
 function setPin() {
-  if (localStorage.getItem(pinKey())) { localStorage.removeItem(pinKey()); toast('PIN desactivado'); return render(); }
+  const h = localStorage.getItem(pinKey());
+  if (h) return pinPad('Ingresá tu PIN actual', Object.assign(async v => { if (!(await pinOk(v, h))) return false; localStorage.removeItem(pinKey()); toast('PIN desactivado'); render(); return true; }, { cancel: 1 }));
   ask('El PIN bloquea este espacio local y no cifra tus datos. Conservá una copia para poder recuperarlos si lo olvidás. ¿Activarlo?', 'Activar').then(y => y && pinPad('Elegí un PIN de 4 dígitos', Object.assign(async v => { localStorage.setItem(pinKey(), await sha(v)); toast('PIN activado ✓'); render(); return true; }, { cancel: 1 })));
 }
 lockNow();
