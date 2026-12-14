@@ -64,8 +64,17 @@ function spendBy(S, month) {
   return { cat, ent };
 }
 
-// Últimos n meses terminando en endMonth: [{m, inc, spent}]
-const series = (S, endMonth, n) => Array.from({ length: n }, (_, i) => { const m = addMonths(endMonth, i - n + 1); const s = monthSummary(S, m); return { m, inc: s.inc, spent: s.spent }; });
+// Ingreso del mes por categoría y por entidad (movimientos y fijos de ingreso).
+function incomeBy(S, month) {
+  const cat = {}, ent = {};
+  const add = (c, e, a) => { cat[c] = (cat[c] || 0) + a; ent[e] = (ent[e] || 0) + a; };
+  for (const t of S.tx) if (t.type === 'in' && !t.adj && t.date.startsWith(month)) add(t.cat || '', t.entity, t.amount);
+  for (const f of S.fijos) if (fijoDate(f, month) && f.type === 'in') add(f.cat || '', f.entity, f.amount);
+  return { cat, ent };
+}
+
+// Últimos n meses terminando en endMonth: [{m, inc, spent, incBy}]
+const series = (S, endMonth, n) => Array.from({ length: n }, (_, i) => { const m = addMonths(endMonth, i - n + 1); const s = monthSummary(S, m); return { m, inc: s.inc, spent: s.spent, incBy: incomeBy(S, m).cat }; });
 
 
 // "$ 12.500,50" / "12500" / "12.500" -> número
@@ -162,5 +171,5 @@ function insights(S, month, today) {
     top: out.reduce((x, t) => !x || t.amount > x.amount ? t : x, null), avg: s.spent / days, wd: out.length ? wd.indexOf(Math.max(...wd)) : -1 };
 }
 
-const API = { insights, recargo, merge, balance, usdBalance, paidKs, parseAmt, parseText, parseCsv, dailyBudget, upcoming, cuotas, monthSummary, debt, loansTotals, loanBalance, dayEvents, spendBy, series, fijoDate, addMonths, clampDay, todayStr, dstr, pad };
+const API = { insights, recargo, merge, balance, usdBalance, paidKs, parseAmt, parseText, parseCsv, dailyBudget, upcoming, cuotas, monthSummary, debt, loansTotals, loanBalance, dayEvents, spendBy, incomeBy, series, fijoDate, addMonths, clampDay, todayStr, dstr, pad };
 if (typeof module !== 'undefined') module.exports = API; else var L = API;
