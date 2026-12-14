@@ -85,7 +85,7 @@ html.big{font-size:118%}html.big body{font-size:18px}html.big .row .m small,html
 @media (prefers-reduced-motion:reduce){.masc,.masc svg,.masc .o{animation:none}}
 .emos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
 .emos button{width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--bd);font-size:19px;color:var(--mut)}
-.mia{display:block;text-align:center;font-size:9px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut);opacity:.35;margin:22px 0 0}
+.mia{display:block;text-align:center;font-size:11px;letter-spacing:.32em;text-transform:uppercase;color:var(--mut);opacity:.35;margin:22px 0 0}
 .top .mia{margin:-4px 0 0}
 .us{width:18px;height:18px;border-radius:50%;flex:none;display:inline-grid;place-items:center;font:800 11px/1 system-ui;font-style:normal;color:#fff;background:linear-gradient(145deg,#3fbf74,#1f8a4c);box-shadow:0 0 0 1px #ffffff26,0 2px 6px #0004}.tsel{display:flex;gap:8px;justify-content:center}.mon{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px}.mon button{min-width:96px;padding:8px 18px;border-radius:99px;font-weight:600;color:var(--mut);transition:background .2s,color .2s}.mon button.on{background:var(--ac);color:#fff}.mon button{display:inline-flex;align-items:center;justify-content:center;gap:7px}.ar{width:21px;height:14px;border-radius:3px;flex:none;background:linear-gradient(100deg,#0000 0,#ffffff55 22%,#0000 45%,#0000002e 72%,#0000 100%) 0 0/42px 100%,radial-gradient(circle,#f6b40e 0 2px,#e08a00 2.3px,#0000 2.7px) center/100% 100% no-repeat,linear-gradient(#74acdf 33.4%,#fff 0 66.6%,#74acdf 0);box-shadow:0 0 0 1px #ffffff26,0 2px 6px #0004;transform-origin:left center;animation:ondea 3.2s ease-in-out infinite,flamea 2.4s linear infinite}@keyframes ondea{50%{transform:perspective(60px) rotateY(-14deg) skewY(-2deg)}}@keyframes flamea{to{background-position:-42px 0,center,0 0}}@media (prefers-reduced-motion:reduce){.ar{animation:none}}
 .mnav{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:99px;padding:3px}
@@ -110,7 +110,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 
 .card small,.mut{color:var(--mut)}
 .card .v{font-size:clamp(15px,4.6vw,20px);font-weight:700;margin-top:2px}
 h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:20px 4px 10px;display:flex;justify-content:space-between;align-items:center}
-h2 button{color:var(--ac);font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;background:color-mix(in srgb,var(--ac) 14%,transparent);padding:5px 12px;border-radius:99px}
+h2 button{color:var(--ac);font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;background:color-mix(in srgb,var(--ac) 14%,transparent);padding:5px 12px;border-radius:99px;min-height:40px}
 .row{display:flex;align-items:center;gap:12px;padding:11px 12px;background:var(--card);border:1px solid var(--bd);border-radius:14px;margin-bottom:8px}
 .row .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:19px;flex:none}
 .row .m{flex:1;min-width:0}
@@ -129,6 +129,8 @@ h2 button{color:var(--ac);font-size:13px;text-transform:none;letter-spacing:0;fo
 .btn.red{background:#fb718533;color:var(--out);box-shadow:none}
 .acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .acts .btn{padding:7px 12px;font-size:13px}
+.acts.wa .btn{flex:1;text-align:center;padding:12px;font-size:15px}
+[data-a=gno]{width:40px;height:40px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
 nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + var(--sb));width:min(96vw,640px);display:flex;background:var(--nav);backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:24px;padding:6px;z-index:5;box-shadow:0 10px 40px #0008}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0;border-radius:18px;color:var(--mut);font-size:11px;transition:.2s;min-width:0}

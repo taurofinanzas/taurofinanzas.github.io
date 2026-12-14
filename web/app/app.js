@@ -591,7 +591,7 @@ function vPrest() {
 }
 
 function vMetas() {
-  const rows = V().goals.map((g, i) => { const p = Math.min(100, g.saved / g.target * 100); return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px"><b style="flex:1">${esc(g.name)}</b><b class="num in">${fmt(g.saved)}</b><small class="mut">/ ${fmt(g.target)}</small></div><div class="prog"><i style="width:${p}%"></i></div><div class="acts"><small class="mut" style="flex:1;align-self:center">${p >= 100 ? '¡Llegaste! 🎉' : 'Faltan ' + fmt(g.target - g.saved)}</small><button class="btn" data-a="gadd" data-id="${g.id}">+ Aporte</button><button class="ib" data-a="egoal" data-id="${g.id}" aria-label="Editar">✎</button><button class="ib" data-a="dgoal" data-id="${g.id}" aria-label="Borrar">✕</button></div></div>`; }).join('');
+  const rows = V().goals.map((g, i) => { const p = g.target > 0 ? Math.min(100, g.saved / g.target * 100) : 0; return `<div class="card fade" style="--i:${i}"><div style="display:flex;gap:8px"><b style="flex:1">${esc(g.name)}</b><b class="num in">${fmt(g.saved)}</b><small class="mut">/ ${fmt(g.target)}</small></div><div class="prog"><i style="width:${p}%"></i></div><div class="acts"><small class="mut" style="flex:1;align-self:center">${p >= 100 ? '¡Llegaste! 🎉' : 'Faltan ' + fmt(g.target - g.saved)}</small><button class="btn" data-a="gadd" data-id="${g.id}">+ Aporte</button><button class="ib" data-a="egoal" data-id="${g.id}" aria-label="Editar">✎</button><button class="ib" data-a="dgoal" data-id="${g.id}" aria-label="Borrar">✕</button></div></div>`; }).join('');
   return `<div class="top"><b style="font-size:18px">Metas de ahorro</b>${bookSel()}</div>${rows || '<div class="empty">Ponete una meta (vacaciones, la moto, el aguinaldo…) y anotá lo que vas guardando.</div>'}<div class="acts"><button class="btn" data-a="ngoal">+ Meta</button></div>${pro() ? '' : '<small class="mut">Gratis: 1 meta. Con Pro, todas las que quieras.</small>'}`;
 }
 
@@ -662,8 +662,8 @@ function vCaja() {
   const txt = `Cierre de caja ${dayLabel(TODAY())}\n` + Object.entries(by).map(([k, x]) => `${k}: +${fmt(x.in)} / -${fmt(x.out)}`).join('\n') + `\nEntró ${fmt(inc)} · Salió ${fmt(out)} · Neto ${fmt(inc - out)}`;
   return top + `<div class="grid3"><div class="card"><small>Entró hoy</small><div class="v in">${num(inc)}</div></div><div class="card"><small>Salió hoy</small><div class="v out">${num(out)}</div></div><div class="card"><small>Neto</small><div class="v">${num(inc - out)}</div></div></div>
 <h2>Por medio de pago</h2><div class="card">${Object.entries(by).map(([k, x]) => `<div class="hb"><div><span>${esc(k)}</span><b class="num"><span class="in">+${fmt(x.in)}</span> · <span class="out">-${fmt(x.out)}</span></b></div></div>`).join('') || '<div class="empty">Hoy no hay movimientos.</div>'}</div>
-${!tx.length ? '' : pro() ? `<div class="acts"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar por WhatsApp</a></div>`
-  : (cajaTxt = txt, '<div class="acts"><button class="btn" data-a="waCaja">Mandar por WhatsApp</button></div><small class="mut">Gratis viendo un anuncio corto. Con Pro, sin anuncios.</small>')}`;
+${!tx.length ? '' : pro() ? `<div class="acts wa"><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">Mandar por WhatsApp</a></div>`
+  : (cajaTxt = txt, '<div class="acts wa"><button class="btn" data-a="waCaja">Mandar por WhatsApp</button></div><small class="mut">Gratis viendo un anuncio corto. Con Pro, sin anuncios.</small>')}`;
 }
 
 // Mascota: cara según el saldo del mes y reacción cuando entra o sale plata
@@ -812,16 +812,16 @@ const A = {
   xlsx: () => { exportXlsx(); return 'noren'; }, pdf: () => { exportPdf(); return 'noren'; }, pin: () => { setPin(); return 'noren'; },
   mm: id => { month = L.addMonths(month, +id); selDay = L.clampDay(month, +selDay.slice(8)); },
   day: id => { selDay = id; },
-  cpaid: id => { const [cid, k] = id.split('|'), c = byId(S.cards, cid), i = c.paid.indexOf(+k); i < 0 ? c.paid.push(+k) : c.paid.splice(i, 1); c.updatedAt = Date.now(); },
-  fpaid: id => { const [fid, m] = id.split('|'), f = byId(S.fijos, fid), p = f.paid ||= [], i = p.indexOf(m); i < 0 ? p.push(m) : p.splice(i, 1); f.updatedAt = Date.now(); },
+  cpaid: id => { const [cid, k] = id.split('|'), c = byId(S.cards, cid); if (!c) return; const i = c.paid.indexOf(+k); i < 0 ? c.paid.push(+k) : c.paid.splice(i, 1); c.updatedAt = Date.now(); },
+  fpaid: id => { const [fid, m] = id.split('|'), f = byId(S.fijos, fid); if (!f) return; const p = f.paid ||= [], i = p.indexOf(m); i < 0 ? p.push(m) : p.splice(i, 1); f.updatedAt = Date.now(); },
   gcal: id => { open(gcalUrl(JSON.parse(id)), '_blank'); return 'noren'; },
   nrec: () => fRec(), erec: id => fRec(byId(S.recs, id)), drec: id => remove(S.recs, id, '¿Borrar este recordatorio?'),
   aviso: () => fAviso(),
   exact: () => { LN.checkExactNotificationSetting().then(r => r.exact_alarm === 'granted' ? toast('Ya está activado: los avisos llegan a horario.') : LN.changeExactNotificationSetting()).catch(() => toast('Tu Android no necesita este permiso.')); return 'noren'; },
   ics: () => { bajar(`vencimientos-${TODAY()}.ics`, 'text/calendar', icsTxt(), 'Pasar vencimientos a…'); toast('Abrí el archivo para sumarlo a tu calendario.'); return 'noren'; },
   etx: id => fTx(byId(S.tx, id)), dtx: id => remove(S.tx, id, '¿Borrar este movimiento?'),
-  cpay: id => { const c = byId(S.cards, id), k = L.cuotas(c).find(x => !c.paid.includes(x.k))?.k; if (k) { c.paid.push(k); c.updatedAt = Date.now(); if (L.cuotas(c).every(x => c.paid.includes(x.k))) festejo(); } },
-  cundo: id => { const c = byId(S.cards, id); c.paid.sort((a, b) => a - b).pop(); c.updatedAt = Date.now(); },
+  cpay: id => { const c = byId(S.cards, id); if (!c) return; const k = L.cuotas(c).find(x => !c.paid.includes(x.k))?.k; if (k) { c.paid.push(k); c.updatedAt = Date.now(); if (L.cuotas(c).every(x => c.paid.includes(x.k))) festejo(); } },
+  cundo: id => { const c = byId(S.cards, id); if (!c) return; c.paid.sort((a, b) => a - b).pop(); c.updatedAt = Date.now(); },
   capture: kind => { const captureBook = book; window.TauroCapture.start({ kind, identity: () => `${window.TauroSync?.identity?.() || 'local'}|${book}`, notify: toast, onDraft: draft => { if (book !== captureBook) return; (kind === 'card' ? fCard : fLoan)(draft); const p = document.createElement('p'); p.textContent = 'Borrador desde captura: corregí los datos. Solo se agrega al tocar Guardar. Los importes son en pesos argentinos.'; document.getElementById('frm').querySelector('h3').after(p); } }); return 'noren'; },
   ncard: () => fCard(), ecard: id => fCard(byId(S.cards, id)), dcard: id => remove(S.cards, id, '¿Borrar esta compra en cuotas?'),
   nfijo: () => fFijo(), efijo: id => fFijo(byId(S.fijos, id)), dfijo: id => remove(S.fijos, id, '¿Borrar este gasto fijo?'),
