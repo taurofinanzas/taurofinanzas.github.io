@@ -520,12 +520,12 @@ function vCal() {
 <div class="acts"><button class="btn" data-a="dayadd">+ Anotar en este día</button><button class="btn g" data-a="nrec">🔔 Recordatorio</button><button class="btn g" data-a="forgot">🕐 Me olvidé de algo</button></div>`;
 }
 
-function donut(map) {
+function donut(map, label = 'Gastado', vacio = 'Sin gastos este mes.') {
   const items = Object.entries(map).filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1]), tot = items.reduce((s, [, a]) => s + a, 0);
-  if (!tot) return '<div class="empty">Sin gastos este mes.</div>';
+  if (!tot) return `<div class="empty">${vacio}</div>`;
   let acc = 0;
   const arcs = items.map(([k, a], i) => { const p = a / tot * 100, el = `<circle cx="21" cy="21" r="15.9155" stroke="${cat(k).color}" stroke-dasharray="${Math.max(p - .7, .1)} ${100 - Math.max(p - .7, .1)}" stroke-dashoffset="${-acc}" style="--i:${i}" data-a="val" data-id="${esc(`${cat(k).name}: ${fmt(a)} (${Math.round(p)}%)`)}"/>`; acc += p; return el; }).join('');
-  return `<div class="donut"><div class="dw"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" stroke="#ffffff10" style="animation:none"/>${arcs}</svg><div class="c"><small class="mut">Gastado</small>${num(tot)}</div></div><div class="leg">${items.map(([k, a]) => `<div><i style="background:${cat(k).color}"></i>${ico(cat(k).emoji)} ${esc(cat(k).name)}<span>${Math.round(a / tot * 100)}% · ${fmt(a)}</span></div>`).join('')}</div></div>`;
+  return `<div class="donut"><div class="dw"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.9155" stroke="#ffffff10" style="animation:none"/>${arcs}</svg><div class="c"><small class="mut">${label}</small>${num(tot)}</div></div><div class="leg">${items.map(([k, a]) => `<div><i style="background:${cat(k).color}"></i>${ico(cat(k).emoji)} ${esc(cat(k).name)}<span>${Math.round(a / tot * 100)}% · ${fmt(a)}</span></div>`).join('')}</div></div>`;
 }
 
 const DIAS = ['domingos', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados'], mesN = m => monthLabel(m).split(' ')[0];
@@ -542,15 +542,26 @@ function resumen(v, m) { // líneas de "qué pasó con tu plata": [texto, clase]
   return out;
 }
 function vStats() {
-  const v = V(), s = L.monthSummary(v, month), sp = L.spendBy(v, month), ser = L.series(v, month, 6), dt = L.debt(v, TODAY());
+  const v = V(), s = L.monthSummary(v, month), sp = L.spendBy(v, month), ib = L.incomeBy(v, month), ser = L.series(v, month, 6), dt = L.debt(v, TODAY());
+  const ients = Object.entries(ib.ent).filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1]), imx = Math.max(1, ...ients.map(x => x[1]));
+  const icats = [...new Set(ser.flatMap(x => Object.keys(x.incBy).filter(k => x.incBy[k] > 0)))];
+  const incBar = x => { // barra de ingresos dividida por categoría con cortes duros del degradado
+    const it = Object.entries(x.incBy).filter(([, a]) => a > 0);
+    if (icats.length < 2) return 'linear-gradient(var(--in),#059669)';
+    let acc = 0; return 'linear-gradient(to top,' + it.map(([k, a]) => { const p0 = acc; acc += a / x.inc * 100; return `${cat(k).color} ${p0}% ${acc}%`; }).join(',') + ')';
+  };
+  // rayado: con ingresos divididos, una categoría roja no se confunde con Gastos
+  const gBar = icats.length < 2 ? 'linear-gradient(var(--out),#e11d48)' : 'repeating-linear-gradient(135deg,#e11d48 0 4px,#e11d4866 4px 8px)';
   const mx = Math.max(1, ...ser.flatMap(x => [x.inc, x.spent])), ah = s.inc ? Math.round(s.net / s.inc * 100) : 0;
   const dm = Array.from({ length: 12 }, (_, i) => { const mm = L.addMonths(TODAY().slice(0, 7), i); return { m: mm, a: dt.byMonth[mm] || 0 }; }), dmx = Math.max(1, ...dm.map(x => x.a));
   const ents = Object.entries(sp.ent).filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1]), emx = Math.max(1, ...ents.map(x => x[1]));
   const rs = resumen(v, month);
   return topbar() + gNudge() + (rs.length ? `<h2>Qué pasó con tu plata</h2><div class="card fade">${rs.map(([t, c]) => `<div class="${c}" style="margin:4px 0">${esc(t)}</div>`).join('')}<div class="acts"><button class="btn g" data-a="resumen">📤 Compartir resumen</button></div></div>` : '') + (S.entities.some(e => e.usd) ? `<div class="card fade">${usdLine()}</div>` : '') + `<div class="grid3"><div class="card fade"><small>Ahorro del mes</small><div class="v ${ah < 0 ? 'out' : 'in'}">${ah}%</div></div><div class="card fade" style="--i:1" data-a="tab" data-id="comp"><small>Gasto fijo + cuotas</small><div class="v cuota">${num(s.fij + s.cuo)}</div></div><div class="card fade" style="--i:2" data-a="tab" data-id="comp"><small>Deuda total en cuotas</small><div class="v out">${num(dt.total)}</div></div></div>
 <h2>En qué gastás</h2><div class="card">${donut(sp.cat)}</div>
+<h2>De dónde entra tu plata</h2><div class="card">${donut(ib.cat, 'Entró', 'Sin ingresos este mes.')}</div>
+${ients.length > 1 ? `<h2>Ingresos por cuenta</h2><div class="card">${ients.map(([k, a], i) => { const e = ent(k); return `<div class="hb"><div><span>${esc(e?.name || 'Sin entidad')}</span><b class="num">${fmt(a)}</b></div><div class="prog"><i style="width:${a / imx * 100}%;background:${e?.color || '#6b6190'};animation-delay:${i * 80}ms"></i></div></div>`; }).join('')}</div>` : ''}
 ${S.cats.some(c => c.budget) ? `<h2>Presupuestos</h2><div class="card">${S.cats.filter(c => c.budget).map(c => { const a = sp.cat[c.id] || 0, p = a / c.budget * 100; return `<div class="bud"><div><span>${ico(c.emoji)} ${esc(c.name)}</span><b class="num">${fmt(a)} / ${fmt(c.budget)}</b></div><div class="prog"><i style="width:${Math.min(p, 100)}%;background:${p > 100 ? 'var(--out)' : p > 80 ? 'var(--cu)' : 'var(--in)'}"></i></div>${p > 100 ? `<small class="out">Te pasaste ${fmt(a - c.budget)}</small>` : p > 80 ? '<small class="cuota">Cerca del límite</small>' : ''}</div>`; }).join('')}</div>` : ''}
-<h2>Ingresos vs gastos · 6 meses</h2><div class="card"><div class="bars">${ser.map((x, i) => `<div class="col" data-a="val" data-id="${esc(`${monthShort(x.m)}: entró ${fmt(x.inc)} · gastaste ${fmt(x.spent)}`)}"><div class="pair"><b style="--i:${i};height:${x.inc / mx * 100}%;background:linear-gradient(var(--in),#059669)"></b><b style="--i:${i};height:${x.spent / mx * 100}%;background:linear-gradient(var(--out),#e11d48)"></b></div><small>${monthShort(x.m)}</small></div>`).join('')}</div><div class="lg"><span><i style="background:var(--in)"></i>Ingresos</span><span><i style="background:var(--out)"></i>Gastos</span></div></div>
+<h2>Ingresos vs gastos · 6 meses</h2><div class="card"><div class="bars">${ser.map((x, i) => `<div class="col" data-a="val" data-id="${esc(`${monthShort(x.m)}: entró ${fmt(x.inc)}${Object.keys(x.incBy).length > 1 ? ' (' + Object.entries(x.incBy).filter(([, a]) => a > 0).map(([k, a]) => cat(k).name + ' ' + fmt(a)).join(', ') + ')' : ''} · gastaste ${fmt(x.spent)}`)}"><div class="pair"><b style="--i:${i};height:${x.inc / mx * 100}%;background:${incBar(x)}"></b><b style="--i:${i};height:${x.spent / mx * 100}%;background:${gBar}"></b></div><small>${monthShort(x.m)}</small></div>`).join('')}</div><div class="lg">${icats.length > 1 ? icats.map(k => `<span><i style="background:${cat(k).color}"></i>${esc(cat(k).name)}</span>`).join('') : '<span><i style="background:var(--in)"></i>Ingresos</span>'}<span><i style="background:${gBar}"></i>Gastos</span></div></div>
 <h2>Lo que debés por mes · próximos 12 meses</h2><div class="card"><div class="bars">${dm.map((x, i) => `<div class="col" data-a="val" data-id="${esc(`${monthShort(x.m)}: debés ${fmt(x.a)}`)}"><div class="pair"><b style="--i:${i};width:60%;max-width:34px;height:${x.a / dmx * 100}%;background:linear-gradient(var(--cu),#d97706)"></b></div><small>${monthShort(x.m)}</small></div>`).join('')}</div></div>
 <h2>Gasto por entidad</h2><div class="card">${ents.map(([k, a], i) => { const e = ent(k); return `<div class="hb"><div><span>${esc(e?.name || 'Sin entidad')}</span><b class="num">${fmt(a)}</b></div><div class="prog"><i style="width:${a / emx * 100}%;background:${e?.color || '#6b6190'};animation-delay:${i * 80}ms"></i></div></div>`; }).join('') || '<div class="empty">Sin datos.</div>'}</div>`;
 }
