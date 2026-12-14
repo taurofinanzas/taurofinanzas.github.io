@@ -551,7 +551,7 @@ function vStats() {
   const dm = Array.from({ length: 12 }, (_, i) => { const mm = L.addMonths(TODAY().slice(0, 7), i); return { m: mm, a: dt.byMonth[mm] || 0 }; }), dmx = Math.max(1, ...dm.map(x => x.a));
   const ents = Object.entries(sp.ent).filter(([, a]) => a > 0).sort((a, b) => b[1] - a[1]), emx = Math.max(1, ...ents.map(x => x[1]));
   const rs = resumen(v, month);
-  return topbar() + (rs.length ? `<h2>Qué pasó con tu plata</h2><div class="card fade">${rs.map(([t, c]) => `<div class="${c}" style="margin:4px 0">${esc(t)}</div>`).join('')}<div class="acts"><button class="btn g" data-a="resumen">📤 Compartir resumen</button></div></div>` : '') + (S.entities.some(e => e.usd) ? `<div class="card fade">${usdLine()}</div>` : '') + `<div class="grid3"><div class="card fade"><small>Ahorro del mes</small><div class="v ${ah < 0 ? 'out' : 'in'}">${ah}%</div></div><div class="card fade" style="--i:1" data-a="tab" data-id="comp"><small>Gasto fijo + cuotas</small><div class="v cuota">${num(s.fij + s.cuo)}</div></div><div class="card fade" style="--i:2" data-a="tab" data-id="comp"><small>Deuda total en cuotas</small><div class="v out">${num(dt.total)}</div></div></div>
+  return topbar() + gNudge() + (rs.length ? `<h2>Qué pasó con tu plata</h2><div class="card fade">${rs.map(([t, c]) => `<div class="${c}" style="margin:4px 0">${esc(t)}</div>`).join('')}<div class="acts"><button class="btn g" data-a="resumen">📤 Compartir resumen</button></div></div>` : '') + (S.entities.some(e => e.usd) ? `<div class="card fade">${usdLine()}</div>` : '') + `<div class="grid3"><div class="card fade"><small>Ahorro del mes</small><div class="v ${ah < 0 ? 'out' : 'in'}">${ah}%</div></div><div class="card fade" style="--i:1" data-a="tab" data-id="comp"><small>Gasto fijo + cuotas</small><div class="v cuota">${num(s.fij + s.cuo)}</div></div><div class="card fade" style="--i:2" data-a="tab" data-id="comp"><small>Deuda total en cuotas</small><div class="v out">${num(dt.total)}</div></div></div>
 <h2>En qué gastás</h2><div class="card">${donut(sp.cat)}</div>
 ${S.cats.some(c => c.budget) ? `<h2>Presupuestos</h2><div class="card">${S.cats.filter(c => c.budget).map(c => { const a = sp.cat[c.id] || 0, p = a / c.budget * 100; return `<div class="bud"><div><span>${ico(c.emoji)} ${esc(c.name)}</span><b class="num">${fmt(a)} / ${fmt(c.budget)}</b></div><div class="prog"><i style="width:${Math.min(p, 100)}%;background:${p > 100 ? 'var(--out)' : p > 80 ? 'var(--cu)' : 'var(--in)'}"></i></div>${p > 100 ? `<small class="out">Te pasaste ${fmt(a - c.budget)}</small>` : p > 80 ? '<small class="cuota">Cerca del límite</small>' : ''}</div>`; }).join('')}</div>` : ''}
 <h2>Ingresos vs gastos · 6 meses</h2><div class="card"><div class="bars">${ser.map((x, i) => `<div class="col" data-a="val" data-id="${esc(`${monthShort(x.m)}: entró ${fmt(x.inc)} · gastaste ${fmt(x.spent)}`)}"><div class="pair"><b style="--i:${i};height:${x.inc / mx * 100}%;background:linear-gradient(var(--in),#059669)"></b><b style="--i:${i};height:${x.spent / mx * 100}%;background:linear-gradient(var(--out),#e11d48)"></b></div><small>${monthShort(x.m)}</small></div>`).join('')}</div><div class="lg"><span><i style="background:var(--in)"></i>Ingresos</span><span><i style="background:var(--out)"></i>Gastos</span></div></div>
@@ -719,7 +719,8 @@ function vAjustes() {
 const vMas = () => `<div class="top"><b style="font-size:18px">Más</b></div>` + [['comp', '💳', 'Cuotas y fijos', 'Tarjetas, cuotas, servicios y suscripciones'], ['prest', '🤝', 'Préstamos y fiados', 'Lo que te deben clientes, amigos y familia, y lo que debés'], ['metas', '🎯', 'Metas de ahorro', 'Vacaciones, la moto, el aguinaldo…'], ['inv', '📈', 'Inversiones', 'Acciones, CEDEARs y cripto'], ['caja', '🧾', 'Cierre de caja', 'Lo que entró y salió hoy, para mandar por WhatsApp'], ['ajustes', '⚙️', 'Ajustes', 'PIN, letra grande, dólar, categorías, cuentas y copias']].map(([k, e, t, d], i) => `<button class="row fade" style="--i:${i};width:100%;text-align:left" data-a="tab" data-id="${k}"><div class="ic" style="background:#8b5cf633">${ico(e)}</div><div class="m"><b>${t}</b><small>${d}</small></div><span class="mut">›</span></button>`).join('');
 
 const isNew = () => !localStorage.getItem('fin_hello') && !S.tx.length && !S.cards.length && !S.fijos.length && !S.loans.length;
-const vHello = () => `<div class="hello fade"><img class="logo" src="icon.svg" alt=""><h1>Tus finanzas, en orden</h1><p>Cuotas, vencimientos, gastos y préstamos en pesos. Todo en un solo lugar.</p><div class="acts" style="justify-content:center"><button class="btn" data-a="hitx">Cargar mi primer movimiento</button><button class="btn g" data-a="hicard">Tengo cuotas</button></div><p style="margin-top:16px;font-size:13px">Tip: copiá la notificación del banco y tocá “Cargar desde notificación”.</p></div>`;
+const gNudge = () => TauroSync.state().account || window.tauroStorageError || localStorage.getItem('fin_gnudge') ? '' : `<div class="card fade" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>☁️ Guardá tus datos en Google</b><small style="display:block">Así no los perdés y los ves en todos tus equipos.</small></div><button class="btn" data-a="gsync">Conectar</button><button class="ib" data-a="gno" aria-label="No mostrar más">✕</button></div>`;
+const vHello = () => gNudge() + `<div class="hello fade"><img class="logo" src="icon.svg" alt=""><h1>Tus finanzas, en orden</h1><p>Cuotas, vencimientos, gastos y préstamos en pesos. Todo en un solo lugar.</p><div class="acts" style="justify-content:center"><button class="btn" data-a="hitx">Cargar mi primer movimiento</button><button class="btn g" data-a="hicard">Tengo cuotas</button></div><p style="margin-top:16px;font-size:13px">Tip: copiá la notificación del banco y tocá “Cargar desde notificación”.</p></div>`;
 
 const VIEWS = { mas: vMas, inicio: vInicio, cal: vCal, stats: vStats, comp: vComp, prest: vPrest, metas: vMetas, inv: vInv, caja: vCaja, ajustes: vAjustes };
 
@@ -793,6 +794,7 @@ const A = {
     if (pro && !temaComprado(id)) toast('Vista previa. Con Pro se desbloquean todos los temas (en Ajustes).');
     render(); return 'noren';
   },
+  gno: () => localStorage.setItem('fin_gnudge', '1'),
   gsync: () => { syncNow(false).then(render); return 'noren'; },
   gout: () => { signOut(); },
   buyM: () => { buyPro('mensual'); return 'noren'; }, buyA: () => { buyPro('anual'); return 'noren'; },
@@ -909,17 +911,19 @@ const INTRO = [ // [emoji, título, texto, pregunta negocio, pestaña atrás, pa
   ['💼', '¿Tenés un negocio?', 'Va en una cuenta aparte. Arriba elegís "Personal" o "Negocio".', 1, 'inicio', 'main .top'],
   ['⭐', 'Tu espacio web', 'Usá tus cuentas desde el navegador. Conectá Google para sincronizar con Android. Excel y PDF están disponibles; Pro de Android todavía no se vincula con la web.']
 ];
+const GSLIDE = ['☁️', 'Guardá todo en tu Google', 'Conectá tu cuenta y tus datos quedan en tu Drive: si cambiás de celu o usás la web, aparecen solos. Nadie más los ve.'];
 const intro = (i = 0) => {
-  const d = document.getElementById('intro'), m = document.querySelector('main'), [e, t, x, neg, tb, sel] = INTRO[i], last = i === INTRO.length - 1;
+  const d = document.getElementById('intro'), m = document.querySelector('main'), gs = i === 0 && !TauroSync.state().account, [e, t, x, neg, tb, sel] = gs ? GSLIDE : INTRO[i], last = i === INTRO.length - 1;
   if (tb && tab !== tb) { tab = tb; render(); } // la pestaña que se explica queda visible atrás
   document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl'));
   document.querySelector(i === 1 ? '#nav .add' : tb ? `#nav [data-id="${['comp', 'prest'].includes(tb) ? 'mas' : tb}"]` : null)?.classList.add('hl'); // marca dónde se toca
   const el = sel && document.querySelector(sel); el?.classList.add('hl');
   d.onclose = () => { localStorage.setItem('fin_intro', '2'); m.style.paddingBottom = ''; document.querySelectorAll('.hl').forEach(x => x.classList.remove('hl')); if (tab !== 'inicio') { tab = 'inicio'; render(); } arriba(); }; // visto recién al cerrarlo
-  d.innerHTML = `<div class="intro"><div class="ih"><span>${e}</span><b>${t}</b><div class="dots">${INTRO.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div><p>${x}</p><div class="acts">${neg && !S.books.length ? '<button class="btn g" data-i="next">Solo personal</button><button class="btn" data-i="neg">Crear "Negocio"</button>' : `${last ? '' : '<button class="btn g" data-i="end">Omitir</button>'}<button class="btn" data-i="next" autofocus>${last ? 'Empezar' : 'Siguiente'}</button>`}</div></div>`;
+  d.innerHTML = `<div class="intro"><div class="ih"><span>${e}</span><b>${t}</b><div class="dots">${INTRO.map((_, j) => `<i class="${j === i ? 'on' : ''}"></i>`).join('')}</div></div><p>${x}</p><div class="acts">${gs ? '<button class="btn g" data-i="next">Ahora no</button><button class="btn" data-i="g" autofocus>Conectar con Google</button>' : neg && !S.books.length ? '<button class="btn g" data-i="next">Solo personal</button><button class="btn" data-i="neg">Crear "Negocio"</button>' : `${last ? '' : '<button class="btn g" data-i="end">Omitir</button>'}<button class="btn" data-i="next" autofocus>${last ? 'Empezar' : 'Siguiente'}</button>`}</div></div>`;
   d.onclick = ev => {
     const k = ev.target.dataset?.i; if (!k) return;
     if (k === 'neg') { upsert(S.books, { id: uid(), name: 'Negocio' }); save(); render(); toast('Listo: arriba elegís Personal o Negocio.'); }
+    if (k === 'g') return syncNow(false).finally(() => d.open && intro(i + 1));
     if (k === 'end' || last) return d.close();
     intro(i + 1);
   };
