@@ -34,7 +34,7 @@ function build(env = process.env) {
   const writeConfig = (folder, value) => fs.writeFileSync(path.join(dist, folder, 'config.js'),
     `window.TAURO_CONFIG = Object.freeze(${JSON.stringify(value, null, 2)});\n`);
   writeConfig('public', publicConfig);
-  writeConfig('app', { publicUrl: publicOrigin + '/' });
+  writeConfig('app', { publicUrl: publicOrigin + '/', donar: config.window.TAURO_CONFIG.donar || '' });
   fs.writeFileSync(path.join(dist, 'public', '404.html'),
     '<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Página no encontrada · Tauro Finanzas</title><h1>Esta página no existe</h1><p><a href="/">Volver a Tauro Finanzas</a></p></html>');
   for (const name of ['robots.txt', 'sitemap.xml']) {
