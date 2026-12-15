@@ -158,6 +158,19 @@ function merge(a, b) {
     const left = (a.loans || []).find(x => x.id === loan.id), right = (b.loans || []).find(x => x.id === loan.id);
     return left && right && left.amount === right.amount ? { ...loan, pays: [...new Map([...paymentKeys(left.pays), ...paymentKeys(right.pays)]).values()] } : loan;
   });
+  // Cada equipo nuevo creaba "Banco", "Efectivo", etc. con id al azar: al unir quedaban dobles.
+  // Se queda la de id menor (igual en todos los equipos), se reapuntan los movimientos y la otra se da de baja.
+  for (const [k, ref, flag] of [['entities', 'entity', 'usd'], ['cats', 'cat', 'in']]) {
+    const keep = new Map(), map = new Map();
+    for (const r of [...out[k]].sort((x, y) => (x.id < y.id ? -1 : 1))) {
+      const key = String(r.name || '').trim().toLowerCase() + '|' + (r[flag] ? 1 : 0), o = keep.get(key);
+      if (o) map.set(r.id, o.id); else keep.set(key, r);
+    }
+    if (!map.size) continue;
+    out[k] = out[k].filter(r => !map.has(r.id));
+    for (const c of COLS) out[c] = (out[c] || []).map(r => (map.has(r[ref]) ? { ...r, [ref]: map.get(r[ref]) } : r));
+    for (const id of map.keys()) out.del.push({ id, at: Date.now() });
+  }
   return out;
 }
 // "Qué pasó con tu plata": vs mes anterior, categoría que más subió/bajó, gasto más grande, promedio diario y día de la semana que más gastás.
