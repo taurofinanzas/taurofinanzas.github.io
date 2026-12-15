@@ -1,6 +1,6 @@
 // Configuración pública. Aquí nunca van contraseñas ni secretos de OAuth.
 window.TAURO_CONFIG = Object.freeze({
-  donar: '', // link de Cafecito o Mercado Pago; vacío = botón oculto
+  donar: 'https://cafecito.app/taurovlog', // link de Cafecito o Mercado Pago; vacío = botón oculto
   workspaceUrl: 'https://tauro-finanzas-app.pages.dev/',
   ads: {
     enabled: false,
