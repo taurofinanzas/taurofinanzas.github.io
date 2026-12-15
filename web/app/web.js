@@ -1,5 +1,5 @@
 (() => {
-  const paths = { inicio:['Mi resumen','⌂'],cal:['Calendario','▦'],stats:['Gráficos','▥'],comp:['Cuotas y fijos','▤'],prest:['Préstamos y fiados','♡'],metas:['Metas de ahorro','◎'],inv:['Inversiones','↗'],caja:['Cierre de caja','≡'],ajustes:['Ajustes','⚙'] };
+  const paths = { inicio:['Mi resumen','⌂'],cal:['Calendario','▦'],stats:['Gráficos','▥'],comp:['Cuotas y fijos','▤'],prest:['Préstamos y fiados','♡'],metas:['Metas de ahorro','◎'],inv:['Inversiones','↗'],caja:['Cierre de caja','≡'],cuentas:['Cuentas','◈'],ajustes:['Ajustes','⚙'] };
   const menu = document.getElementById('web-menu');
   menu.innerHTML = Object.entries(paths).map(([key,[label,icon]]) => `<button class="web-menu-item" data-web-tab="${key}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('') + '<button class="btn" id="web-add">＋ Nuevo movimiento</button>';
   const publicUrl = new URL(window.TAURO_CONFIG?.publicUrl || 'https://taurofinanzas.github.io/');
