@@ -1,5 +1,5 @@
 (() => {
-  const paths = { inicio:['Mi resumen','⌂'],cal:['Calendario','▦'],stats:['Gráficos','▥'],comp:['Cuotas y fijos','▤'],prest:['Préstamos y fiados','♡'],metas:['Metas de ahorro','◎'],inv:['Inversiones','↗'],caja:['Cierre de caja','≡'],cuentas:['Cuentas','◈'],ajustes:['Ajustes','⚙'] };
+  const paths = { inicio:['Mi resumen','⌂'],cal:['Calendario','▦'],stats:['Gráficos','▥'],comp:['Cuotas y fijos','▤'],prest:['Préstamos y fiados','♡'],metas:['Metas de ahorro','◎'],inv:['Inversiones','↗'],caja:['Caja','≡'],cuentas:['Cuentas','◈'],ajustes:['Ajustes','⚙'] };
   const menu = document.getElementById('web-menu');
   menu.innerHTML = Object.entries(paths).map(([key,[label,icon]]) => `<button class="web-menu-item" data-web-tab="${key}"><span aria-hidden="true">${icon}</span>${label}</button>`).join('') + '<button class="btn" id="web-add">＋ Nuevo movimiento</button>';
   const publicUrl = new URL(window.TAURO_CONFIG?.publicUrl || 'https://taurofinanzas.github.io/');
@@ -14,7 +14,7 @@
     const cloud=[...document.querySelectorAll('#app h2')].find(h=>h.textContent==='Cuenta de Google');
     if(cloud?.nextElementSibling)cloud.nextElementSibling.innerHTML=`<small>${state.account?'Cuenta: '+esc(state.account.email)+'. '+esc(status.textContent):'Conectá la misma cuenta Google de Android para recuperar y sincronizar tus datos de Drive. Podés usar este navegador sin cuenta.'}</small><div class="acts"><button class="btn" data-web-google>${state.account?'Sincronizar con Drive':'Conectar Google'}</button></div>`;
   }
-  window.tauroWebRefresh=()=>{document.getElementById('web-title').textContent=(paths[tab]||['Mis finanzas'])[0];for(const b of menu.querySelectorAll('[data-web-tab]'))b.setAttribute('aria-current',b.dataset.webTab===tab?'page':'false');accountStatus();};
+  window.tauroWebRefresh=()=>{paths.caja[0]=comercio()?'Caja':'Resumen de hoy';menu.querySelector('[data-web-tab=caja]').lastChild.textContent=paths.caja[0];document.getElementById('web-title').textContent=(paths[tab]||['Mis finanzas'])[0];for(const b of menu.querySelectorAll('[data-web-tab]'))b.setAttribute('aria-current',b.dataset.webTab===tab?'page':'false');accountStatus();};
   document.addEventListener('click',e=>{const b=e.target.closest('[data-web-tab],#web-add,[data-web-google]');if(!b)return;if(b.dataset.webTab){tab=b.dataset.webTab;render();scrollTo({top:0,behavior:'smooth'});}else if(b.id==='web-add')fTx();else syncNow(false);});
   document.getElementById('web-connect').onclick=connectGoogle;document.getElementById('web-sync').onclick=()=>syncNow(false);document.getElementById('web-signout').onclick=signOut;
   window.addEventListener('tauro:sync',accountStatus);window.addEventListener('online',accountStatus);window.addEventListener('offline',accountStatus);

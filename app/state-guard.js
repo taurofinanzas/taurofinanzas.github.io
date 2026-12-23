@@ -1,7 +1,7 @@
 (function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.TauroGuard=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
   'use strict';
   const MAX_BYTES=32*1024*1024,MAX_ITEMS=100000,MAX_STRING=100000;
-  const cols=['entities','cats','tx','cards','fijos','loans','goals','books','recs','inv','del'];
+  const cols=['entities','cats','tx','cards','fijos','loans','goals','books','recs','inv','items','cajas','del'];
   const present=v=>v!==undefined&&v!==null&&v!=='';
   const fail=field=>{throw Error('La copia contiene datos o fechas inválidas: '+field+'. No se reemplazó tu copia.');};
   const isMonth=s=>typeof s==='string'&&/^[1-9]\d{3}-(?:0[1-9]|1[0-2])$/.test(s);
@@ -40,7 +40,7 @@
       if(!legacy&&['entities','cats','tx','cards','fijos','loans'].includes(k)&&!Array.isArray(data[k]))fail(k+' incompleto');
       for(const o of data[k]||[]){
         object(o,k);id(o.id,k+'.id');
-        for(const f of ['desc','name','person','note','emoji','color','sym','coinloreId'])text(o[f],k+'.'+f);
+        for(const f of ['desc','name','person','note','emoji','color','sym','coinloreId','code'])text(o[f],k+'.'+f);
         for(const f of ['entity','book'])id(o[f],k+'.'+f);
         if(!legacy)id(o.cat,k+'.cat');else text(o.cat,k+'.cat');
         number(o.updatedAt,k+'.updatedAt',{min:0});
@@ -49,6 +49,7 @@
         if(k==='tx'){
           number(o.amount,'movimiento.amount',{min:0,required:true});date(o.date,'movimiento.date',true);oneOf(o.type,['in','out'],'movimiento.type');
           number(o.usd,'movimiento.usd',{min:0});number(o.rate,'movimiento.rate',{min:0});
+          id(o.caja,'movimiento.caja');oneOf(o.pago,['efectivo','transferencia','tarjeta'],'movimiento.pago');
         }
         if(k==='cards'){
           number(o.total,'cuotas.total',{min:0,required:true});number(o.contado,'cuotas.contado',{min:0});
@@ -64,6 +65,8 @@
           if(o.pays==null&&legacy)continue;
           if(!Array.isArray(o.pays))fail('préstamo.pays');
           for(const p of o.pays){object(p,'pago');id(p.id,'pago.id');number(p.amount,'pago.amount',{min:0,required:true});date(p.date,'pago.date');}
+          if(o.pays.reduce((sum,p)=>sum+p.amount,0)-o.amount>0.005)fail('pagos superiores al préstamo');
+          const payIds=o.pays.filter(p=>present(p.id)).map(p=>p.id);if(new Set(payIds).size!==payIds.length)fail('pago.id repetido');
         }
         if(k==='goals'){number(o.target,'meta.target',{min:0});number(o.saved,'meta.saved',{min:0});date(o.due,'meta.due');}
         if(k==='cats')number(o.budget,'categoría.budget',{min:0});
@@ -71,9 +74,16 @@
         if(k==='inv'){
           oneOf(o.kind,['acc','ced','cri'],'inversión.kind');for(const f of ['qty','cost','px'])number(o[f],'inversión.'+f,{min:0});
         }
+        if(k==='items')number(o.price,'artículo.price',{min:0});
+        if(k==='cajas'){
+          number(o.inicial,'caja.inicial',{min:0,required:true});number(o.contado,'caja.contado',{min:0});number(o.abre,'caja.abre',{min:0,required:true});number(o.cierra,'caja.cierra',{min:0});
+          if(!Array.isArray(o.movs))fail('caja.movs');for(const m of o.movs){object(m,'caja.mov');id(m.id,'caja.mov.id');number(m.monto,'caja.mov.monto',{required:true});text(m.nota,'caja.mov.nota');}
+        }
         if(k==='del')number(o.at,'baja.at',{min:0});
       }
     }
+    // Los pagos históricos pueden no tener id; los registros v2 principales sí deben tenerlo.
+    if(!legacy)for(const k of cols){const seen=new Set();for(const o of data[k]||[]){if(!present(o.id)||(k!=='del'&&seen.has(o.id)))fail(k+'.id ausente o repetido');seen.add(o.id);}}
     number(data.rate,'cotización',{min:0});return data;
   }
   function parse(raw,options){if(typeof raw!=='string'||raw.length>MAX_BYTES||new TextEncoder().encode(raw).byteLength>MAX_BYTES)fail('tamaño del archivo');return validate(JSON.parse(raw),options);}

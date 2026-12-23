@@ -9,3 +9,4 @@ html{scroll-padding-top:110px}body{user-select:text}button:focus-visible,a:focus
 .web-sidebar{scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
 .web-legal-links{max-width:1080px;margin:18px auto 100px;padding:0 22px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;font-size:12px}.web-legal-links a{color:var(--mut)}@media(min-width:1050px){.web-legal-links{margin-bottom:30px}}@media print{.web-legal-links{display:none!important}}
 @media(min-width:1050px){main .top{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}main .top .mon,main .top .mnav{margin:0}.web-brand{margin-bottom:26px}.web-menu-item{padding-top:10px;padding-bottom:10px}.sidebar-foot{padding-top:18px}}
+@media(min-width:1050px){.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}.cols>div>:first-child{margin-top:0}.cols .row{flex-wrap:wrap}}
