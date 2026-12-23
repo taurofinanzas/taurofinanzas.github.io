@@ -2,8 +2,8 @@
 const fs = require('node:fs'), path = require('node:path');
 const root = __dirname, home = 'https://tauro-finanzas.pages.dev/';
 const contact = '<a href="mailto:taurofinanzas.app@gmail.com">taurofinanzas.app@gmail.com</a>';
-const responsible = `<p>El responsable de Tauro Finanzas es <strong>Ezequiel Abelardo Roman</strong>, persona humana en Argentina. Contacto para soporte, privacidad y reclamos: ${contact}.</p>`;
-const serviceContact = `<p>Tauro Finanzas. Contacto para soporte, privacidad y reclamos: ${contact}. La identificación del responsable se informa en la <a href="privacidad.html">política de privacidad</a>.</p>`;
+const responsible = `<p>Tauro Finanzas. Contacto para soporte, privacidad y reclamos: ${contact}.</p>`;
+const serviceContact = `<p>Tauro Finanzas. Contacto para soporte, privacidad y reclamos: ${contact}.</p>`;
 const footer = `<footer class="simple-footer"><a href="/">Inicio</a><a href="/legal.html">Información legal</a><a href="/privacidad.html">Privacidad</a><a href="/terminos.html">Condiciones de uso</a><a href="/cookies.html">Cookies</a><a href="/datos.html">Eliminar datos y solicitar ayuda</a><a href="${home}#preferencias-publicidad">Preferencias de anuncios</a><a href="mailto:taurofinanzas.app@gmail.com">Contacto</a></footer>`;
 
 const privacy = `${responsible}
