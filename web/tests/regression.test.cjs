@@ -6,7 +6,7 @@ const fresh=()=>({v:2,entities:[],cats:[],tx:[],cards:[],fijos:[],loans:[],goals
 test('La edición de descripción conserva cuotas pagadas y calendario',()=>{
   const source=read('app/app.js'),original={id:'card',first:'2026-12',day:20,n:3,total:300,desc:'Tele',entity:'',paid:[2]};let submit;
   const form={n:{value:'3'},cuota:{value:''},total:{value:''},contado:{value:''},addEventListener(){}};
-  const ctx=vm.createContext({L,TODAY:()=> '2026-12-13',form:(_t,_f,_v,cb)=>submit=cb,entField:()=>({}),S:{cards:[]},upsert:(a,o)=>a.push(o),uid:()=> 'new',toast(){},fmt:String,fmtIn:String,parseIn:Number,document:{getElementById:id=>id==='frm'?form:{}}});
+  const ctx=vm.createContext({ent:()=>undefined,L,TODAY:()=> '2026-12-13',form:(_t,_f,_v,cb)=>submit=cb,entField:()=>({}),S:{cards:[]},byId:()=>undefined,upsert:(a,o)=>a.push(o),uid:()=> 'new',toast(){},fmt:String,fmtP:String,fmtIn:String,parseIn:Number,document:{getElementById:id=>id==='frm'?form:{}}});
   vm.runInContext(source.slice(source.indexOf('const fCard ='),source.indexOf('const fFijo ='))+'\nthis.open=fCard;',ctx);
   ctx.open(original);submit({...original,pend:2,desc:'Tele editada'});
   assert.equal(ctx.S.cards[0].first,'2026-12');assert.deepEqual(clone(ctx.S.cards[0].paid),[2]);
@@ -76,4 +76,15 @@ test('Si falla el almacenamiento al conectar, la copia sin cuenta se conserva',a
 });
 test('Una fecha inválida de fijo no llega al cálculo de saldos',()=>{
   const h=syncHarness(),bad=fresh();bad.fijos.push({amount:100,start:'invalid',day:1});h.ctx.bad=bad;assert.throws(()=>vm.runInContext('validateState(bad)',h.ctx),/fechas/);
+});
+test('Cambiar la cantidad de cuotas respeta el último monto escrito',()=>{
+  for(const file of ['app/app.js']){
+    const source=read(file);
+    const form={n:{value:'12'},cuota:{value:''},total:{value:''},contado:{value:''},pend:{value:''},oninput(){}};
+    const ctx=vm.createContext({ent:()=>undefined,L,TODAY:()=>'2026-12-13',form(){},entField:()=>({}),document:{getElementById:id=>id==='frm'?form:{}},fmt:String,fmtP:String,fmtIn:String,parseIn:v=>Number(String(v).replace(',','.'))});
+    vm.runInContext(source.slice(source.indexOf('const fCard ='),source.indexOf('const fFijo ='))+'\nfCard();',ctx);
+    const type=(k,v)=>{form[k].value=v;form.oninput({target:form[k]});};
+    type('cuota','1000');type('n','3');assert.equal(form.cuota.value,'1000',file);assert.equal(form.total.value,'3000',file);
+    type('total','6000');type('n','6');assert.equal(form.total.value,'6000',file);assert.equal(form.cuota.value,'1000',file);
+  }
 });

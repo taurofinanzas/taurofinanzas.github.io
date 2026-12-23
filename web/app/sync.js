@@ -7,7 +7,7 @@ let activeAccount = null, gisPromise, lastSync = 0, syncMessage = '';
 try { activeAccount = JSON.parse(sessionStorage.getItem('tauro_account') || 'null'); } catch {}
 if (!activeAccount || !/^[\w.-]+$/.test(activeAccount.sub || '')) activeAccount = null;
 const accountKey = account => account ? 'tauro_user_' + account.sub : 'tauro_guest_v1';
-const hasRecords = state => ['tx','cards','fijos','loans','goals','books','recs','inv'].some(key => state[key]?.length);
+const hasRecords = state => ['tx','cards','fijos','loans','goals','books','recs','inv','items','cajas'].some(key => state[key]?.length);
 // Con bajas también hay datos: si no, al borrar el último registro la copia remota lo revive.
 const hasData = state => hasRecords(state) || state.del?.length > 0;
 const syncState = () => ({ account: activeAccount, syncing, pending: dirtyVersion > cleanVersion, lastSync, message: syncMessage, needsLogin: !token || Date.now() >= tokenExp });

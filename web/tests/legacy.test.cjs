@@ -38,6 +38,7 @@ assert.deepStrictEqual(L.dayEvents(S, '2026-02-05').map(e => e.kind), ['fijo']);
 const sb = L.spendBy(S, '2026-02');
 assert.deepStrictEqual(sb.cat, { k2: 1050, cuotas: 100 });
 assert.deepStrictEqual(sb.ent, { e1: 1050, e2: 100 });
+assert.deepStrictEqual(L.incomeBy(S, '2026-02'), { cat: { k1: 500 }, ent: { e1: 500 } });
 assert.deepStrictEqual(L.series(S, '2026-02', 2).map(x => x.m), ['2026-01', '2026-02']);
 assert.strictEqual(L.parseAmt('$ 12.500,50'), 12500.5);
 assert.strictEqual(L.parseAmt('12.500'), 12500);
@@ -59,9 +60,9 @@ assert.deepStrictEqual(L.upcoming(S, '2026-02-03', 3).map(e => e.kind), ['fijo']
 assert.deepStrictEqual(L.upcoming({ ...S, fijos: [{ ...S.fijos[0], paid: ['2026-02'] }] }, '2026-02-03', 3).length, 0);
 const Sl = { tx: [], cards: [], fijos: [], loans: [{ id: 'l1', dir: 'owe', person: 'Ana', amount: 1000, pays: [{ amount: 400 }], due: '2026-02-04' }], recs: [{ id: 'r1', desc: 'Luz', date: '2026-01-31', time: '10:00', rep: 1 }] };
 assert.deepStrictEqual(L.upcoming(Sl, '2026-02-03', 30).map(e => [e.kind, e.ars, e.date]), [['prest', 600, '2026-02-04'], ['rec', 0, '2026-02-28']]);
-// ajustes de saldo no son ingresos; saldo esperado cuenta fijos vencidos y cuotas pagadas
+// ajustes de saldo no son ingresos; saldo esperado cuenta fijos y cuotas vencidos y pagados
 assert.strictEqual(L.monthSummary({ ...S, tx: [{ date: '2026-02-10', type: 'in', amount: 9, adj: 1 }] }, '2026-02').inc, 0);
-assert.strictEqual(L.balance({ tx: [{ date: '2026-02-01', type: 'in', amount: 1000, entity: 'e1' }], cards: [{ ...c, entity: 'e1', paid: [1] }], fijos: [{ ...S.fijos[0], start: '2026-01' }] }, '2026-02-10', 'e1'), 1000 - 100 - 50 - 50);
+assert.strictEqual(L.balance({ tx: [{ date: '2026-02-01', type: 'in', amount: 1000, entity: 'e1' }], cards: [{ ...c, entity: 'e1', paid: [1] }], fijos: [{ ...S.fijos[0], start: '2026-01', paid: ['2026-01', '2026-02'] }] }, '2026-02-10', 'e1'), 1000 - 100 - 50 - 50);
 // recargo de cuotas: tele de 100 lucas en 6 de 20
 assert.deepStrictEqual(L.recargo(100000, 120000, 6), { cuota: 20000, extra: 20000, pct: 20 });
 assert.strictEqual(L.recargo(0, 300, 3).pct, 0);

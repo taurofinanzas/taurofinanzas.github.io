@@ -29,8 +29,8 @@ test('El importe queda primero sin mutar la definición de campos',()=>{
 });
 test('Abrir el borrador de cuotas no crea registros; conservar pendientes exige revisión',()=>{
   let values,submit;const state={cards:[]};
-  const form={n:{value:'12'},cuota:{value:'12500'},total:{value:'150000'},contado:{value:''},addEventListener(){}};
-  const ctx=vm.createContext({L,TODAY:()=> '2026-12-13',form:(_t,_f,v,cb)=>{values=v;submit=cb;},entField:()=>({}),S:state,upsert:(a,o)=>a.push(o),uid:()=> 'new',toast(){},fmt:String,fmtIn:String,parseIn:Number,document:{getElementById:id=>id==='frm'?form:{}}});
+  const form={n:{value:'12'},cuota:{value:'12500'},total:{value:'150000'},contado:{value:''},pend:{value:''},addEventListener(){},oninput(){}};
+  const ctx=vm.createContext({ent:()=>undefined,L,TODAY:()=> '2026-12-13',form:(_t,_f,v,cb)=>{values=v;submit=cb;},entField:()=>({}),S:state,upsert:(a,o)=>a.push(o),uid:()=> 'new',toast(){},fmt:String,fmtP:String,fmtIn:String,parseIn:Number,document:{getElementById:id=>id==='frm'?form:{}}});
   vm.runInContext(source.slice(source.indexOf('const fCard ='),source.indexOf('const fFijo ='))+'\nthis.open=fCard;',ctx);
   ctx.open(P.parse('12 cuotas de $12500\nVencimiento:15/01/2027','card').draft);
   assert.equal(state.cards.length,0);assert.equal(values.cuota,12500);assert.equal(values.pend,'');
@@ -38,9 +38,9 @@ test('Abrir el borrador de cuotas no crea registros; conservar pendientes exige 
 });
 test('Cambiar de identidad o cuenta contable bloquea Guardar de un formulario anterior',()=>{
   for(const change of ['owner','book']){
-    let writes=0,closed=false;const f={innerHTML:'',onsubmit:null},dlg={showModal(){},close(){closed=true;}};
+    let writes=0,closed=false;const f={innerHTML:'',onsubmit:null,querySelectorAll:()=>[]},dlg={showModal(){},close(){closed=true;}};
     const ctx=vm.createContext({window:{TauroCaptureParser:P,TauroSync:{identity:()=>ctx.owner}},owner:'A',book:'personal',document:{getElementById:id=>id==='dlg'?dlg:f},esc:String,save(){writes++;},render(){},toast(){},fmtIn:String,parseIn:Number});
-    vm.runInContext(source.slice(source.indexOf('function form('),source.indexOf('function fTx(')),ctx);
+    vm.runInContext(source.slice(source.indexOf('function labelForm('),source.indexOf('function fTx(')),ctx);
     ctx.form('Borrador',[{n:'amount',m:1}],{amount:100},()=>writes++);ctx[change]=change==='owner'?'B':'comercio';let prevented=false;
     f.onsubmit({submitter:{value:'ok'},preventDefault(){prevented=true;}});assert.equal(writes,0);assert.equal(closed,true);assert.equal(prevented,true);
   }
